@@ -1,0 +1,29 @@
+{
+  "_note": "Made-up 2026 rows for the sample plans, so the 'upcoming changes' tool has something to compare with 2027. Only topics that changed are listed. Fictional, like everything else in the demo.",
+  "rows": [
+    {
+      "plan_id": "dual", "topic_id": "otc",
+      "document": "Evidence of Coverage 2026", "page": 58, "section": "4.3", "title": "Over-the-counter items",
+      "text": "Over-the-counter (OTC) allowance: $60 every three months for covered health items from the plan catalog. Unused amounts do not carry over to the next three-month period.",
+      "answer_en": "Your plan gives you $60 every three months to spend on over-the-counter health items from the plan catalog. Money you don't use does not carry over.",
+      "answer_es": "Su plan le da $60 cada tres meses para productos de salud sin receta del catálogo del plan. El dinero que no use no se pasa al siguiente periodo.",
+      "pay_en": "$60 every three months", "pay_es": "$60 cada tres meses"
+    },
+    {
+      "plan_id": "advantage", "topic_id": "doctor",
+      "document": "Evidence of Coverage 2026", "page": 46, "section": "4.1", "title": "Medical Benefits Chart: office visits",
+      "text": "Primary care provider visits: $0 copayment per visit. Specialist visits: $30 copayment per visit. A referral from your PCP is required for specialist visits.",
+      "answer_en": "Visits to your regular doctor cost $0. Visits to a specialist cost $30, and you need a referral from your regular doctor first.",
+      "answer_es": "Las visitas a su médico de cabecera cuestan $0. Las visitas a un especialista cuestan $30, y primero necesita una referencia de su médico de cabecera.",
+      "pay_en": "$0 regular doctor, $30 specialist", "pay_es": "$0 médico de cabecera, $30 especialista"
+    },
+    {
+      "plan_id": "advantage", "topic_id": "drugs",
+      "document": "Evidence of Coverage 2026", "page": 70, "section": "6.2", "title": "What you pay for your Part D drugs",
+      "text": "There is no deductible. For a one-month supply at a network pharmacy you pay: Tier 1 (preferred generic) $0; Tier 2 (generic) $8; Tier 3 (preferred brand) $47; Tier 4 (non-preferred drug) $95. The drug must be on the plan's List of Covered Drugs (Formulary).",
+      "answer_en": "There is no deductible. For a one-month supply at a network pharmacy you pay $0, $8, $47 or $95, depending on the drug's tier. The drug must be on the plan's list of covered drugs.",
+      "answer_es": "No hay deducible. Por un suministro de un mes en una farmacia de la red usted paga $0, $8, $47 o $95, según el nivel del medicamento. El medicamento debe estar en la lista de medicamentos cubiertos del plan.",
+      "pay_en": "$0, $8, $47 or $95 a month", "pay_es": "$0, $8, $47 o $95 al mes"
+    }
+  ]
+}

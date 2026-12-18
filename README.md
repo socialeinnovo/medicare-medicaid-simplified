@@ -94,6 +94,7 @@ branch, root folder.
 | `app.js` | The four steps, the body picture, language switch, question matching, rendering |
 | `data/plans.js` | The questions, three fictional plans with their document pages and answers, and the body areas with their services |
 | `tools/check.js` | Smoke test for the data and the question matching |
+| `db/`, `ingest/`, `lib/`, `mcp/`, `skills/`, `evals/` | The database, data loaders, MCP server, Claude skills and accuracy tests. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
 | `tools/screenshot.py` | Clicks through the whole flow in Chrome and regenerates the images in `preview/` |
 | `preview/` | Screenshots of the demo |
 | `LICENSE` | MIT license |
@@ -141,6 +142,26 @@ Interface text (buttons, headings, notices) is in the `UI` object at the top of
 phrases from each topic. The topic with the highest score wins. If nothing
 matches, the page says the documents do not answer the question. This stands
 in for the AI step and is not meant to scale.
+
+## Database and MCP server
+
+The web page still reads `data/plans.js` directly. Behind it there is now a
+database and an MCP server, so the body map, the buttons and an AI chat can
+all give the same answer from the same source. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
+[ingest/SOURCES.md](ingest/SOURCES.md).
+
+Needs Node.js 22.13 or newer.
+
+```
+npm install
+npm run build:db     # builds db/portal.sqlite from the sample data
+npm run evals        # accuracy test set
+npm test             # smoke test, build, evals
+```
+
+To use the tools from Claude Code, open this folder; `.mcp.json` registers
+the server. Any other MCP client can run `node mcp/server.mjs`.
 
 ## Planned
 
