@@ -36,6 +36,11 @@ needs.
 
 Also:
 
+- After picking plans, **View all my benefits** lists every benefit with what you pay
+  and a link to the page. **Extra help you may qualify for** shows programs you
+  have to apply for, with who to call and the questions to ask. Those are real
+  programs and phone numbers (Florida), unlike the sample plans.
+
 - Switch between English and Spanish at any time. The explanation changes
   language; the source document stays as written.
 - Pick two plans and each answer shows what both documents say, one after the
@@ -92,6 +97,7 @@ branch, root folder.
 | `index.html` | The page |
 | `styles.css` | All styling |
 | `app.js` | The four steps, the body picture and its tap areas, language switch, question matching, rendering |
+| `data/programs.js` | Real programs that need their own sign-up (Extra Help, Medicare Savings Programs, Medicaid, SNAP, long-term care at home, plan extras), with who to call and what to ask |
 | `body.js` | The male and female figures, front and back, for step 3 |
 | `data/plans.js` | The questions, three fictional plans with their document pages and answers, and the body areas with their services |
 | `tools/check.js` | Smoke test for the data and the question matching |

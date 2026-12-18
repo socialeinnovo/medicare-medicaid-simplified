@@ -60,6 +60,22 @@
       plansFor: { medicare: "Sample plans for people with Medicare", medicaid: "Sample plans for people with Medicaid", both: "Sample plans for people with Medicare and Medicaid" },
       back: "Back",
       plansNext: "Next: what you need",
+      viewBenefits: "View all my benefits",
+      allTitle: "All your benefits",
+      allHelp: "Everything your plan documents say about the common needs. Tap \"See the page\" to read the exact words in your plan document.",
+      allSee: "See the page",
+      extrasLink: "Extra help you may qualify for",
+      extrasTitle: "Extra help you may qualify for",
+      extrasHelp: "These don't come with your plan automatically. You have to apply, or ask your plan to turn them on. Each card says who to call and what to ask.",
+      extrasReal: "Unlike the sample plans, these are real programs with real phone numbers. Details are for Florida.",
+      extrasAuto: "You may already have this",
+      extrasWhat: "What it is",
+      extrasWho: "Who may qualify",
+      extrasHow: "How to sign up",
+      extrasCall: "Call",
+      extrasAsk: "Questions to ask on the call",
+      extrasPlanPhone: "{name}: {phone}, the number on your card",
+      extrasWeb: "Website",
       plansError: "Check at least one plan to continue.",
       summaryHave: "You have",
       summaryPlans: "Your plans",
@@ -140,6 +156,22 @@
       plansFor: { medicare: "Planes de muestra para personas con Medicare", medicaid: "Planes de muestra para personas con Medicaid", both: "Planes de muestra para personas con Medicare y Medicaid" },
       back: "Atrás",
       plansNext: "Siguiente: lo que necesita",
+      viewBenefits: "Ver todos mis beneficios",
+      allTitle: "Todos sus beneficios",
+      allHelp: "Todo lo que dicen los documentos de su plan sobre las necesidades comunes. Toque \"Ver la página\" para leer las palabras exactas en el documento de su plan.",
+      allSee: "Ver la página",
+      extrasLink: "Ayuda adicional para la que podría calificar",
+      extrasTitle: "Ayuda adicional para la que podría calificar",
+      extrasHelp: "Esto no viene con su plan automáticamente. Tiene que solicitarlo, o pedirle a su plan que lo active. Cada tarjeta dice a quién llamar y qué preguntar.",
+      extrasReal: "A diferencia de los planes de muestra, estos son programas reales con teléfonos reales. Los detalles son para la Florida.",
+      extrasAuto: "Es posible que ya lo tenga",
+      extrasWhat: "Qué es",
+      extrasWho: "Quién puede calificar",
+      extrasHow: "Cómo inscribirse",
+      extrasCall: "Llame a",
+      extrasAsk: "Preguntas para hacer en la llamada",
+      extrasPlanPhone: "{name}: {phone}, el número de su tarjeta",
+      extrasWeb: "Sitio web",
       plansError: "Marque al menos un plan para continuar.",
       summaryHave: "Usted tiene",
       summaryPlans: "Sus planes",
@@ -389,6 +421,13 @@
       state.needView = "pick";
       go(3);
     }));
+    actions.appendChild(button("secondary", t("viewBenefits"), function () {
+      if (!state.plans.length) { state.error = t("plansError"); renderSetup(); return; }
+      state.error = "";
+      state.plans = PLANS.map(function (p) { return p.id; }).filter(function (id) { return state.plans.indexOf(id) !== -1; });
+      state.topic = "all";
+      go(4);
+    }));
     box.appendChild(actions);
   }
 
@@ -586,6 +625,13 @@
   function renderTopics() {
     var list = $("topics");
     list.textContent = "";
+    [["all", t("allTitle")], ["extras", t("extrasLink")]].forEach(function (pin) {
+      var li = el("li", "pinned");
+      var b = button(null, pin[1], function () { $("q").value = ""; show(pin[0], true); });
+      if (pin[0] === state.topic) b.setAttribute("aria-current", "true");
+      li.appendChild(b);
+      list.appendChild(li);
+    });
     TOPICS.forEach(function (topic) {
       var li = el("li");
       var b = button(null, topic.q[state.lang], function () { $("q").value = ""; show(topic.id, true); });
@@ -626,6 +672,9 @@
       return;
     }
 
+    if (state.topic === "all") { renderAllBenefits(box, plans); return; }
+    if (state.topic === "extras") { renderExtras(box, plans); return; }
+
     var topic = topicById(state.topic);
     box.appendChild(el("h2", null, topic.q[state.lang]));
     if (plans.length > 1) box.appendChild(el("p", "two-plans", t("twoPlans")));
@@ -654,6 +703,107 @@
       part.appendChild(sheet(plan, ans.cite));
       box.appendChild(part);
     });
+  }
+
+  /* Every topic for each plan, one row each: the question, what you pay,
+     and a button to the full answer with its page. */
+  function renderAllBenefits(box, plans) {
+    box.appendChild(el("h2", null, t("allTitle")));
+    box.appendChild(el("p", "plain", t("allHelp")));
+    plans.forEach(function (plan) {
+      var part = el("section", "plan-answer");
+      part.appendChild(el("h3", "plan-name", plan.name));
+      var list = el("ul", "benefit-list");
+      TOPICS.forEach(function (topic) {
+        var ans = plan.answers[topic.id];
+        if (!ans) return;
+        var li = el("li", "benefit-row");
+        li.appendChild(el("span", "benefit-q", topic.q[state.lang]));
+        li.appendChild(el("span", "benefit-pay", ans.pay[state.lang]));
+        var b = button("link benefit-see", t("allSee") + " (" + ans.cite.page + ")", function () { show(topic.id, true); });
+        b.setAttribute("aria-label", t("allSee") + ": " + topic.q[state.lang]);
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+      part.appendChild(list);
+      box.appendChild(part);
+    });
+    var more = el("p", "plain");
+    more.appendChild(button("primary", t("extrasLink"), function () { show("extras", true); }));
+    box.appendChild(more);
+  }
+
+  /* Programs you have to apply for, or plan extras you have to qualify for. */
+  function programFits(prog, plans) {
+    var medicare = state.has.indexOf("medicare") !== -1, medicaid = state.has.indexOf("medicaid") !== -1;
+    switch (prog.show) {
+      case "medicare": return medicare;
+      case "medicareOnly": return medicare && !medicaid;
+      case "medicaid": return medicaid;
+      case "medicarePlan": return plans.some(function (p) { return p.has.indexOf("medicare") !== -1; });
+      default: return true;
+    }
+  }
+
+  function renderExtras(box, plans) {
+    var L = state.lang;
+    box.appendChild(el("h2", null, t("extrasTitle")));
+    box.appendChild(el("p", "plain", t("extrasHelp")));
+    box.appendChild(el("p", "doc-lang", t("extrasReal")));
+    var medicaid = state.has.indexOf("medicaid") !== -1;
+    (window.PROGRAMS || []).filter(function (p) { return programFits(p, plans); }).forEach(function (prog) {
+      var card = el("section", "program");
+      card.appendChild(el("h3", null, prog.name[L]));
+      if (prog.auto && prog.autoWhen === "medicaid" && medicaid) {
+        var auto = el("p", "program-auto");
+        auto.appendChild(el("strong", null, t("extrasAuto") + ". "));
+        auto.appendChild(document.createTextNode(prog.auto[L]));
+        card.appendChild(auto);
+      }
+      var dl = el("dl", "program-facts");
+      [["extrasWhat", prog.what], ["extrasWho", prog.who], ["extrasHow", prog.how]].forEach(function (row) {
+        dl.appendChild(el("dt", null, t(row[0])));
+        dl.appendChild(el("dd", null, row[1][L]));
+      });
+      dl.appendChild(el("dt", null, t("extrasCall")));
+      var call = el("dd");
+      if (prog.call.plan) {
+        call.appendChild(el("span", null, plans.map(function (p) {
+          return t("extrasPlanPhone", { name: p.name, phone: p.phone });
+        }).join("; ")));
+      } else {
+        call.appendChild(el("span", null, prog.call.name[L] + ": "));
+        var tel = el("a", "program-phone", prog.call.phone);
+        tel.href = "tel:" + prog.call.phone.replace(/[^0-9]/g, "");
+        call.appendChild(tel);
+        if (prog.call.tty) call.appendChild(el("span", null, " (TTY " + prog.call.tty + ")"));
+        if (prog.call.url) {
+          call.appendChild(el("br"));
+          var a = el("a", null, prog.call.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""));
+          a.href = prog.call.url; a.rel = "noopener"; a.target = "_blank";
+          call.appendChild(a);
+        }
+      }
+      dl.appendChild(call);
+      card.appendChild(dl);
+      card.appendChild(el("p", "program-ask-title", t("extrasAsk")));
+      var ol = el("ol", "program-ask");
+      prog.ask[L].forEach(function (q) { ol.appendChild(el("li", null, q)); });
+      card.appendChild(ol);
+      box.appendChild(card);
+    });
+    var c = window.COUNSELING;
+    if (c) {
+      var help = el("section", "program program-help");
+      help.appendChild(el("h3", null, c.name[L]));
+      help.appendChild(el("p", null, c.body[L]));
+      var tel2 = el("a", "program-phone", c.phone);
+      tel2.href = "tel:" + c.phone.replace(/[^0-9]/g, "");
+      var line = el("p");
+      line.appendChild(tel2);
+      help.appendChild(line);
+      box.appendChild(help);
+    }
   }
 
   function renderAll() {

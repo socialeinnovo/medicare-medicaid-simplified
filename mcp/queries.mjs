@@ -136,3 +136,30 @@ export function searchSources(db, { query, plan_id, limit = 5 } = {}) {
   }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, limit);
   return { results: scored.map((r) => ({ score: r.score, ...citation(db, r.id) })) };
 }
+
+/* Programs that need their own sign-up or qualification, filtered to what
+   the person has. plan_ids narrows plan-only extras to Medicare plans. */
+export function extraHelp(db, { medicare = false, medicaid = false, plan_ids, lang } = {}) {
+  const l = pick(lang);
+  const plans = plan_ids && plan_ids.length
+    ? db.prepare("SELECT DISTINCT id, name, medicare, phone FROM plans").all().filter((p) => plan_ids.includes(p.id))
+    : [];
+  const fits = (show) => ({
+    medicare, medicaid, all: true,
+    medicareOnly: medicare && !medicaid,
+    medicarePlan: plans.length ? plans.some((p) => p.medicare) : medicare,
+  })[show];
+  return {
+    note: "Real programs, Florida details. Check numbers each year.",
+    programs: db.prepare("SELECT data FROM programs ORDER BY rowid").all().map((r) => JSON.parse(r.data))
+      .filter((p) => fits(p.show))
+      .map((p) => ({
+        program_id: p.id, name: p.name[l], what: p.what[l], who_may_qualify: p.who[l],
+        may_already_have: p.auto && p.autoWhen === "medicaid" && medicaid ? p.auto[l] : null,
+        how_to_sign_up: p.how[l],
+        call: p.call.plan ? plans.map((x) => ({ name: x.name, phone: x.phone })) .concat(plans.length ? [] : [{ name: p.call.name[l] }])
+                          : [{ name: p.call.name[l], phone: p.call.phone, tty: p.call.tty || null, url: p.call.url || null }],
+        questions_to_ask: p.ask[l],
+      })),
+  };
+}

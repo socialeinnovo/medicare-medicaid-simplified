@@ -66,4 +66,12 @@ tool("search_sources",
   { query: z.string(), plan_id: z.string().optional(), limit: z.number().int().min(1).max(20).optional() },
   q.searchSources);
 
+tool("extra_help_programs",
+  "Help that does not come with a plan automatically: programs to apply for (Extra Help, Medicare Savings " +
+  "Programs, Medicaid, SNAP, long-term care at home) and plan extras to qualify for. Each has who may qualify, " +
+  "who to call, and the questions to ask on the call.",
+  { medicare: z.boolean().optional(), medicaid: z.boolean().optional(),
+    plan_ids: z.array(z.string()).optional(), lang },
+  q.extraHelp);
+
 await server.connect(new StdioServerTransport());

@@ -18,3 +18,6 @@
 {"id":"term-03","tool":"explain_term","args":{"term":"out of pocket maximum"},"expect":{"term_id":"moop"}}
 {"id":"plans-01","tool":"list_plans","args":{"medicare":true,"medicaid":false},"expect":{"plan_ids":["advantage"]}}
 {"id":"plans-02","tool":"list_plans","args":{"medicare":true,"medicaid":true},"expect":{"plan_ids":["advantage","dual","medicaid"]}}
+{"id":"extra-01","tool":"extra_help_programs","args":{"medicare":true,"plan_ids":["advantage"]},"expect":{"program_ids":["extra-help","msp","medicaid","payment-plan","ssbci","snap"]}}
+{"id":"extra-02","tool":"extra_help_programs","args":{"medicaid":true,"plan_ids":["medicaid"]},"expect":{"program_ids":["care-coordinator","ltc","snap"]}}
+{"id":"extra-03","tool":"extra_help_programs","args":{"medicare":true,"medicaid":true,"plan_ids":["dual"]},"expect":{"program_ids":["extra-help","msp","payment-plan","ssbci","care-coordinator","ltc","snap"],"may_already_have":"extra-help"}}

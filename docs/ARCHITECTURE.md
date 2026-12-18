@@ -48,6 +48,7 @@ same answer with the same citation.
 | `plan_changes` | Upcoming changes button | Before and after, with both citations |
 | `explain_term` | Glossary, chat | Plain-language meaning in English or Spanish |
 | `search_sources` | Chat fallback | Matching paragraphs from the documents |
+| `extra_help_programs` | Extra help page | Programs to apply for or qualify for, who to call, questions to ask |
 
 Every tool is read-only. None recommends a plan.
 

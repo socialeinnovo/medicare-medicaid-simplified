@@ -71,6 +71,11 @@ for (const a of AREAS) {
 }
 NEEDS.forEach((n, i) => addService.run(null, n.label.en, n.label.es, n.topic, i));
 
+const pw = {};
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "data", "programs.js"), "utf8"), { window: pw });
+const addProgram = ins("INSERT INTO programs (id, show, data) VALUES (?, ?, ?)");
+for (const p of pw.PROGRAMS) addProgram.run(p.id, p.show, JSON.stringify(p));
+
 const gl = JSON.parse(fs.readFileSync(path.join(ROOT, "db", "seed", "glossary.json"), "utf8"));
 for (const t of gl.terms) {
   const aliases = [t.id, t.term_en, t.term_es, ...t.aliases].map(norm).filter(Boolean);
@@ -80,5 +85,5 @@ db.exec("COMMIT");
 
 const n = (t) => db.prepare(`SELECT count(*) c FROM ${t}`).get().c;
 console.log(`Built ${path.relative(process.cwd(), out)}: ${n("plans")} plan-years, ${n("topics")} topics, ` +
-  `${n("benefits")} benefits, ${n("sources")} sources, ${n("terms")} terms, ${n("benefit_changes")} changes`);
+  `${n("benefits")} benefits, ${n("sources")} sources, ${n("terms")} terms, ${n("programs")} programs, ${n("benefit_changes")} changes`);
 db.close();

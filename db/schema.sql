@@ -86,6 +86,14 @@ CREATE TABLE terms (
   aliases TEXT NOT NULL DEFAULT ''      -- normalized, separated by "|"
 );
 
+-- Help that needs its own sign-up or qualification (real programs, not plan
+-- documents). Kept as the bilingual JSON from data/programs.js.
+CREATE TABLE programs (
+  id    TEXT PRIMARY KEY,
+  show  TEXT NOT NULL,                  -- medicare | medicareOnly | medicaid | medicarePlan | all
+  data  TEXT NOT NULL
+);
+
 -- What changes for a plan from one year to the next ("Upcoming changes").
 CREATE VIEW benefit_changes AS
 SELECT n.plan_id, o.year AS from_year, n.year AS to_year, n.topic_id,

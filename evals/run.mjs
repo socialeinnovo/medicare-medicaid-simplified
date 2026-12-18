@@ -8,7 +8,7 @@ import { ROOT, openDb } from "../lib/db.mjs";
 import * as q from "../mcp/queries.mjs";
 
 const tools = { find_coverage: q.findCoverage, plan_changes: q.planChanges, explain_term: q.explainTerm,
-                list_plans: q.listPlans, search_sources: q.searchSources };
+                list_plans: q.listPlans, extra_help_programs: q.extraHelp, search_sources: q.searchSources };
 const db = openDb(undefined, { readOnly: true });
 const cases = fs.readFileSync(path.join(ROOT, "evals", "cases.jsonl"), "utf8").split("\n").filter(Boolean).map(JSON.parse);
 
@@ -28,6 +28,8 @@ for (const c of cases) {
   if (e.includes_topic && !r.changes.some((x) => x.topic_id === e.includes_topic)) errs.push(`no change for ${e.includes_topic}`);
   if (e.term_id && !(r.found && r.terms[0].term_id === e.term_id)) errs.push(`term ${r.found && r.terms[0].term_id}`);
   if (e.plan_ids && JSON.stringify(r.map((p) => p.plan_id).sort()) !== JSON.stringify([...e.plan_ids].sort())) errs.push(`plans ${r.map((p) => p.plan_id)}`);
+  if (e.program_ids && JSON.stringify(r.programs.map((p) => p.program_id)) !== JSON.stringify(e.program_ids)) errs.push(`programs ${r.programs.map((p) => p.program_id)}`);
+  if (e.may_already_have && !r.programs.find((p) => p.program_id === e.may_already_have).may_already_have) errs.push(`no "already have" for ${e.may_already_have}`);
   if (!errs.length) passed++;
   else if (c.known_issue) { known++; console.log(`KNOWN ${c.id}: ${errs.join(", ")} (${c.known_issue})`); }
   else console.log(`FAIL  ${c.id}: ${errs.join(", ")}`);

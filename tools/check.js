@@ -23,6 +23,7 @@ const ctx = vm.createContext({ window: win, document: doc });
 win.localStorage = { getItem: () => null, setItem() {} };
 win.matchMedia = () => ({ matches: false });
 vm.runInContext(fs.readFileSync(path.join(root, "data/plans.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "data/programs.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "body.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "app.js"), "utf8"), ctx);
 
@@ -74,6 +75,18 @@ for (const a of AREAS) {
 for (const n of NEEDS) {
   if (!topicIds.has(n.topic)) fail(`need: unknown topic ${n.topic}`);
   for (const l of ["en", "es"]) if (!n.label[l]) fail(`need ${n.topic}: label ${l} empty`);
+}
+
+// 4b. every extra-help program is complete in both languages
+const SHOWS = ["medicare", "medicareOnly", "medicaid", "medicarePlan", "all"];
+for (const p of win.PROGRAMS) {
+  if (!SHOWS.includes(p.show)) fail(`program ${p.id}: unknown show "${p.show}"`);
+  for (const l of ["en", "es"]) {
+    for (const k of ["name", "what", "who", "how"]) if (!p[k] || !p[k][l]) fail(`program ${p.id}: ${k}.${l} empty`);
+    if (!p.ask || !p.ask[l] || !p.ask[l].length) fail(`program ${p.id}: ask.${l} empty`);
+    if (p.ask && p.ask.en && p.ask[l] && p.ask[l].length !== p.ask.en.length) fail(`program ${p.id}: ask.${l} count differs`);
+  }
+  if (!p.call || (!p.call.plan && !p.call.phone)) fail(`program ${p.id}: no one to call`);
 }
 
 // 5. typed questions land on the expected topic
