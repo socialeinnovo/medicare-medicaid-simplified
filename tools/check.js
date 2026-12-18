@@ -23,6 +23,7 @@ const ctx = vm.createContext({ window: win, document: doc });
 win.localStorage = { getItem: () => null, setItem() {} };
 win.matchMedia = () => ({ matches: false });
 vm.runInContext(fs.readFileSync(path.join(root, "data/plans.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "body.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "app.js"), "utf8"), ctx);
 
 const { TOPICS, PLANS, AREAS, NEEDS, MMS } = win;

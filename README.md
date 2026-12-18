@@ -91,7 +91,8 @@ branch, root folder.
 | --- | --- |
 | `index.html` | The page |
 | `styles.css` | All styling |
-| `app.js` | The four steps, the body picture, language switch, question matching, rendering |
+| `app.js` | The four steps, the body picture and its tap areas, language switch, question matching, rendering |
+| `body.js` | The male and female figures, front and back, for step 3 |
 | `data/plans.js` | The questions, three fictional plans with their document pages and answers, and the body areas with their services |
 | `tools/check.js` | Smoke test for the data and the question matching |
 | `db/`, `ingest/`, `lib/`, `mcp/`, `skills/`, `evals/` | The database, data loaders, MCP server, Claude skills and accuracy tests. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
@@ -115,8 +116,10 @@ Everything the demo says about the plans lives in `data/plans.js`.
   marked `detailed` have their own list.
 - `NEEDS` holds the needs with no body part. Each points at a topic.
 
-The body picture itself is drawn in `bodySvg()` in `app.js`. To make a new area
-tappable, add it to `AREAS` and add a shape for it there.
+The figures are drawn in `body.js`; the tap areas and labels are in `bodySvg()`
+in `app.js`. A small Male / Female switch in the corner of the picture picks
+the figure, and the choice is remembered. To make a new area tappable, add it
+to `AREAS` and add a shape for it in `bodySvg()`.
 
 To add a plan, copy one of the three, give it a new `id`, and write its pages
 and answers. Step 2 picks it up from `has`.

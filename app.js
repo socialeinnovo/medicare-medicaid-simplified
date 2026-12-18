@@ -30,6 +30,9 @@
       bodyList: "Or check it on this list",
       front: "Front",
       backSide: "Back",
+      male: "Male",
+      female: "Female",
+      bodySwitch: "Show a male or female body",
       typeTitle: "Or type what you are looking for",
       typeLabel: "What do you need?",
       typePlaceholder: "Example: cataract surgery",
@@ -107,6 +110,9 @@
       bodyList: "O márquela en esta lista",
       front: "Frente",
       backSide: "Espalda",
+      male: "Hombre",
+      female: "Mujer",
+      bodySwitch: "Mostrar un cuerpo de hombre o de mujer",
       typeTitle: "O escriba lo que busca",
       typeLabel: "¿Qué necesita?",
       typePlaceholder: "Ejemplo: cirugía de cataratas",
@@ -181,6 +187,7 @@
     has: [],                 // "medicare", "medicaid"
     plans: [],               // plan ids
     topic: "have",           // topic id, or "none" / "empty"
+    sex: "man",              // step 3 body picture: "man" or "woman"
     notSureOpen: false,
     error: ""
   };
@@ -194,12 +201,13 @@
       if (Array.isArray(s.has)) state.has = s.has.filter(function (h) { return h === "medicare" || h === "medicaid"; });
       if (Array.isArray(s.plans)) state.plans = s.plans.filter(function (id) { return !!planById(id); });
       if (s.step === 4 && state.plans.length) state.step = 4;
+      if (s.sex === "man" || s.sex === "woman") state.sex = s.sex;
     } catch (e) { /* storage unavailable or unreadable: start fresh */ }
   }
   function save() {
     try {
       window.localStorage.setItem("mms-state", JSON.stringify({
-        lang: state.lang, has: state.has, plans: state.plans, step: state.step
+        lang: state.lang, has: state.has, plans: state.plans, step: state.step, sex: state.sex
       }));
     } catch (e) { /* ignore */ }
   }
@@ -387,24 +395,12 @@
 
   /* ---------- step 3: what do you need care for? ---------- */
 
-  /* A plain figure, front and back. The tap areas are for pointer use;
+  /* A man or a woman (body.js), front and back. The tap areas are for pointer use;
      the checklist under the picture is the keyboard and screen reader control. */
   function bodySvg() {
     var on = function (id) { return state.areas.indexOf(id) !== -1 ? " on" : ""; };
     var L = function (id) { return esc(areaById(id).label[state.lang]); };
-    var figure = function (cx) {
-      return '<g class="figure">' +
-        '<circle cx="' + cx + '" cy="48" r="28"/>' +
-        '<rect x="' + (cx - 8) + '" y="72" width="16" height="18"/>' +
-        '<rect x="' + (cx - 38) + '" y="86" width="76" height="126" rx="16"/>' +
-        '<rect x="' + (cx - 62) + '" y="90" width="18" height="130" rx="9"/>' +
-        '<rect x="' + (cx + 44) + '" y="90" width="18" height="130" rx="9"/>' +
-        '<rect x="' + (cx - 34) + '" y="200" width="28" height="198" rx="12"/>' +
-        '<rect x="' + (cx + 6) + '" y="200" width="28" height="198" rx="12"/>' +
-        '<ellipse cx="' + (cx - 22) + '" cy="402" rx="19" ry="10"/>' +
-        '<ellipse cx="' + (cx + 22) + '" cy="402" rx="19" ry="10"/>' +
-        '</g>';
-    };
+    var figure = function (cx, side) { return window.MMS_BODY.figure(cx, state.sex, side); };
     var spot = function (id, shapes) { return '<g class="spot' + on(id) + '" data-area="' + id + '">' + shapes + '</g>'; };
     var label = function (id, y, tx, ty) {
       return '<line class="lead" x1="182" y1="' + (y - 6) + '" x2="' + tx + '" y2="' + ty + '"/>' +
@@ -414,7 +410,7 @@
     // On a phone the side labels are hidden, so crop to the two figures to keep the tap areas large.
     var small = window.matchMedia && window.matchMedia("(max-width: 599px)").matches;
     return '<svg viewBox="' + (small ? "196 8 388 438" : "0 0 730 446") + '" aria-hidden="true" focusable="false">' +
-      figure(f) + figure(b) +
+      window.MMS_BODY.defs() + figure(f, "front") + figure(b, "back") +
       spot("chest", '<rect x="' + (f - 34) + '" y="92" width="68" height="54" rx="12"/>') +
       spot("stomach", '<rect x="' + (f - 32) + '" y="150" width="64" height="50" rx="12"/>') +
       spot("joints", '<circle cx="' + (f - 22) + '" cy="218" r="12"/><circle cx="' + (f + 22) + '" cy="218" r="12"/>' +
@@ -452,6 +448,24 @@
     left.appendChild(el("p", "panel-help", t("bodyHelp")));
     var pic = el("div", "body-map");
     pic.innerHTML = bodySvg();
+    // Small man / woman switch in the top right corner of the picture.
+    var sw = el("div", "body-switch");
+    sw.setAttribute("role", "group");
+    sw.setAttribute("aria-label", t("bodySwitch"));
+    ["man", "woman"].forEach(function (sex) {
+      var b = button("body-switch-btn", t(sex === "man" ? "male" : "female"), function () {
+        if (state.sex === sex) return;
+        state.sex = sex;
+        save();
+        renderSetup();
+        var again = document.querySelector('.body-switch-btn[data-sex="' + sex + '"]');
+        if (again) again.focus();
+      });
+      b.setAttribute("data-sex", sex);
+      b.setAttribute("aria-pressed", state.sex === sex ? "true" : "false");
+      sw.appendChild(b);
+    });
+    pic.appendChild(sw);
     pic.querySelectorAll(".spot").forEach(function (g) {
       g.addEventListener("click", function () {
         var id = g.getAttribute("data-area");

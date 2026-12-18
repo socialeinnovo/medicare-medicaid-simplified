@@ -357,18 +357,39 @@ h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.25; }
 .panel-sub { margin-top: 0.75rem; font-weight: 600; }
 .quick-title { margin-top: 1.75rem; }
 
-.body-map { margin-top: 0.5rem; }
+.body-map { margin-top: 0.5rem; position: relative; }
 .body-map svg { display: block; width: 100%; height: auto; }
-.body-map .figure { fill: #D5DEE8; }
-.body-map .spot { cursor: pointer; fill: rgba(31, 78, 140, 0.16); stroke: var(--card-blue); stroke-width: 2; }
-.body-map .spot:hover { fill: rgba(31, 78, 140, 0.35); }
+.body-map .skin { fill: url(#skinShade); stroke: #8E5E45; stroke-width: 1.2; }
+.body-map .hair { fill: #3B2A22; }
+.body-map .woman .hair { fill: #4A3226; }
+.body-map .cloth { fill: url(#clothShade); stroke: #34445A; stroke-width: 1; }
+.body-map .strap { fill: none; stroke: #43546C; stroke-width: 3; stroke-linecap: round; }
+.body-map .contour { fill: none; stroke: #8E5E45; stroke-width: 1.3; stroke-linecap: round; opacity: 0.75; }
+.body-map .contour.soft { opacity: 0.45; }
+.body-map .lips { fill: none; stroke: #A5574A; stroke-width: 2.2; stroke-linecap: round; }
+.body-map .eye { fill: #3B2A22; }
+.body-map .navel { fill: #8E5E45; opacity: 0.6; }
+.body-map .spot { cursor: pointer; fill: rgba(31, 78, 140, 0.14); stroke: var(--card-blue); stroke-width: 2; stroke-dasharray: 5 3; }
+.body-map .spot:hover { fill: rgba(31, 78, 140, 0.32); stroke-dasharray: none; }
+.body-map .spot.on { stroke-dasharray: none; }
+
+.body-switch { position: absolute; top: 0; right: 0; display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--paper); }
+.body-switch-btn { font: inherit; font-size: 0.9rem; min-height: 36px; padding: 0.2rem 0.8rem; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+.body-switch-btn + .body-switch-btn { border-left: 2px solid var(--ink); }
+.body-switch-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.body-switch-btn:focus-visible { outline: 3px solid var(--marker); outline-offset: -3px; }
 .body-map .spot.on { fill: var(--marker); stroke: var(--ink); stroke-width: 3; }
 .body-map .lead { stroke: var(--ink-soft); stroke-width: 1.5; }
 .body-map .lbl { font-family: var(--sans); font-size: 19px; fill: var(--ink); }
 .body-map .lbl.on { font-weight: 600; }
 .body-map .cap { font-family: var(--sans); font-size: 17px; fill: var(--ink-soft); }
 
-@media (max-width: 599px) { .body-map .lbl, .body-map .lead { display: none; } }
+@media (max-width: 599px) {
+  .body-map .lbl, .body-map .lead { display: none; }
+  /* No empty corner on a phone: put the switch above the picture, on the right. */
+  .body-map { display: flex; flex-direction: column; }
+  .body-switch { position: static; order: -1; align-self: flex-end; margin-bottom: 0.5rem; }
+}
 
 .area-list { margin-top: 0.4rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
 .area { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
