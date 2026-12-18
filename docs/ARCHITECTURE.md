@@ -65,8 +65,8 @@ Every tool is read-only. None recommends a plan.
 
 ## Next steps
 
-1. Map the CMS PBP tables onto `plans`, `benefits` and `sources` for
-   Miami-Dade plans.
+1. ~~Map the CMS PBP tables for Miami-Dade~~ Done for 2027 (95 plans). Next:
+   stand-alone Part D plans, Broward and Palm Beach, more topics.
 2. A small HTTP API over `mcp/queries.mjs`, and switch the web page to it.
 3. Add the chat panel on the right, using the MCP tools.
 4. Florida Medicaid handbooks.

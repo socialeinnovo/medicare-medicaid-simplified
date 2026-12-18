@@ -31,8 +31,11 @@ const tool = (name, description, shape, fn) =>
     async (args) => json(fn(db, args)));
 
 tool("list_plans",
-  "List the plans in the database. Pass medicare and medicaid to list only plans that fit what the person has.",
-  { medicare: z.boolean().optional(), medicaid: z.boolean().optional(), year: z.number().int().optional(), lang },
+  "List the plans in the database: real Medicare Advantage plans from CMS data (by state and county) and made-up sample plans. Pass medicare and medicaid to list only plans that fit what the person has, and query to find a plan by the name on the card.",
+  { medicare: z.boolean().optional(), medicaid: z.boolean().optional(), year: z.number().int().optional(),
+    state: z.string().optional().describe("Two-letter state, e.g. FL"), county: z.string().optional().describe("e.g. Miami-Dade"),
+    query: z.string().optional().describe("Part of the plan name or company, as on the member card"),
+    demo: z.boolean().optional().describe("true for the made-up sample plans only, false for real CMS plans only"), lang },
   q.listPlans);
 
 tool("list_topics", "List the coverage questions the database can answer.", { lang }, q.listTopics);

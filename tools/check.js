@@ -98,6 +98,28 @@ for (const p of win.PROGRAMS) {
   else if (shape(h.en) !== shape(h.es)) fail("how-it-works: English and Spanish differ in shape");
 }
 
+// 4d. with the real CMS plans loaded, step 2 offers them, and every answer has a source
+{
+  const realFile = path.join(root, "data/real/fl-miami-dade-2027.js");
+  if (fs.existsSync(realFile)) {
+    const w2 = {};
+    const c2 = vm.createContext({ window: w2, document: doc });
+    w2.localStorage = win.localStorage; w2.matchMedia = win.matchMedia;
+    for (const f of ["data/plans.js", "data/real/fl-miami-dade-2027.js", "data/programs.js", "data/how-it-works.js", "body.js", "app.js"])
+      vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), c2);
+    const real = w2.REAL.plans;
+    const med = w2.MMS.plansFor(["medicare"]);
+    if (!med.length || med.some((p) => p.has.includes("medicaid"))) fail("real: Medicare-only list includes plans that need Medicaid");
+    if (w2.MMS.plansFor(["medicare", "medicaid"]).length !== real.length + 1) fail("real: both should list every real plan plus the Medicaid sample");
+    if (w2.MMS.defaultPlans(["medicare"]).length) fail("real: no plan should be pre-checked");
+    for (const p of real) for (const [tid, a] of Object.entries(p.answers)) {
+      if (!a.a.en || !a.a.es || !a.pay.en || !a.pay.es) fail(`real ${p.id} ${tid}: empty text`);
+      if (!a.cite || !a.cite.fields.length) fail(`real ${p.id} ${tid}: no CMS fields cited`);
+      if (/undefined|null|NaN/.test(a.a.en + a.a.es + a.pay.en + a.pay.es)) fail(`real ${p.id} ${tid}: bad value in text`);
+    }
+  }
+}
+
 // 5. typed questions land on the expected topic
 const cases = [
   ["does my plan cover dentures?", "dental"],

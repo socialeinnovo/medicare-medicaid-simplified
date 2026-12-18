@@ -65,6 +65,35 @@ for (const r of prior.rows) {
   addBenefit.run(r.plan_id, year, r.topic_id, r.answer_en, r.answer_es, r.pay_en, r.pay_es, sid);
 }
 
+// Real plans built from CMS files by ingest/cms-county.mjs.
+const realDir = path.join(ROOT, "data", "real");
+const realFiles = fs.existsSync(realDir) ? fs.readdirSync(realDir).filter((f) => f.endsWith(".json")) : [];
+const addRealPlan = ins(`INSERT OR IGNORE INTO plans (id, year, name, medicare, medicaid, kind_en, kind_es, phone, state, county, demo)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`);
+const cmsSource = (planId, topic, a) => {
+  const c = a.cite;
+  const sid = `${planId}:${c.year}:${topic}`;
+  addSource.run(sid, "cms_file", planId, c.year, c.doc, null, c.file, c.section,
+    c.fields.map(([k, title, v]) => `${title} [${k}]: ${v}`).join("\n"), c.url);
+  return sid;
+};
+for (const f of realFiles) {
+  const { meta, plans, changes } = JSON.parse(fs.readFileSync(path.join(realDir, f), "utf8"));
+  for (const p of plans) {
+    addRealPlan.run(p.id, p.year, p.name, 1, +p.has.includes("medicaid"), p.kind.en, p.kind.es, p.phone || null, meta.state, meta.county);
+    for (const [topic, a] of Object.entries(p.answers)) {
+      addBenefit.run(p.id, p.year, topic, a.a.en, a.a.es, a.pay.en, a.pay.es, cmsSource(p.id, topic, a));
+    }
+  }
+  // The year before, only for what changed, so the benefit_changes view finds it.
+  for (const c of changes) {
+    const p = plans.find((x) => x.id === c.plan_id);
+    const y = c.before.cite.year;
+    addRealPlan.run(p.id, y, p.name, 1, +p.has.includes("medicaid"), p.kind.en, p.kind.es, p.phone || null, meta.state, meta.county);
+    addBenefit.run(p.id, y, c.topic, c.before.a.en, c.before.a.es, c.before.pay.en, c.before.pay.es, cmsSource(p.id, c.topic, c.before));
+  }
+}
+
 for (const a of AREAS) {
   addArea.run(a.id, a.label.en, a.label.es, a.detailed ? 1 : 0);
   (a.services || []).forEach((s, i) => addService.run(a.id, s.label.en, s.label.es, s.topic, i));

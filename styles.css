@@ -508,3 +508,29 @@ footer {
 .explainer-option h4 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.4rem; }
 .explainer-option ul { margin: 0; padding-left: 1.2rem; }
 .explainer-option li { margin: 0.3rem 0; }
+
+/* ---------- real plans: search, CMS source card, changes ---------- */
+
+.plan-search-label { display: block; margin-top: 1rem; font-weight: 600; }
+.plan-search { width: 100%; max-width: 32rem; margin-top: 0.4rem; font: inherit; font-size: 1.1rem; padding: 0.6rem 0.8rem; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); }
+.plan-search:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+.plan-count { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.95rem; }
+.options .option[hidden] { display: none; }
+
+.cms-sheet h3 { font-size: 1.05rem; }
+.cms-section { margin: 0.2rem 0 0.6rem; color: var(--ink-soft); }
+.cms-fields { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.cms-fields th { text-align: left; font-weight: 600; border-bottom: 2px solid var(--ink); padding: 0.3rem 0.5rem 0.3rem 0; }
+.cms-fields td { vertical-align: top; border-bottom: 1px solid var(--rule); padding: 0.4rem 0.5rem 0.4rem 0; }
+.cms-fields .cms-title { display: block; }
+.cms-fields code { display: block; font-size: 0.8rem; color: var(--ink-soft); word-break: break-all; }
+.cms-link { font-size: 0.95rem; }
+
+.change-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.change-old { color: var(--ink-soft); }
+.change-old s { text-decoration-thickness: 1px; }
+.change-new { font-weight: 600; }
+.change-year { display: block; font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
+@media (max-width: 599px) { .change-row { grid-template-columns: 1fr; } }
+.cms-fields mark { background: var(--marker); padding: 0 0.25em; }
+.cms-note { margin-top: 0.6rem; font-size: 0.9rem; color: var(--ink-soft); }

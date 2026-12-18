@@ -9,7 +9,17 @@
   "use strict";
 
   var TOPICS = window.TOPICS;
-  var PLANS = window.PLANS;
+  /* With real CMS data loaded (data/real/*.js), the Medicare plans are the
+     real ones for that county and the made-up Medicaid plan stays as a
+     sample until Florida Medicaid plans are loaded. Without it, the page is
+     the original demo. */
+  var REAL = window.REAL || null;
+  var PLANS = REAL
+    ? REAL.plans.concat(window.PLANS.filter(function (p) { return p.id === "medicaid"; }).map(function (p) {
+        var c = JSON.parse(JSON.stringify(p)); c.sample = true; return c;
+      }))
+    : window.PLANS;
+  var CHANGES = REAL ? REAL.changes : [];
   var AREAS = window.AREAS;
   var NEEDS = window.NEEDS;
 
@@ -61,9 +71,31 @@
       back: "Back",
       plansNext: "Next: what you need",
       viewBenefits: "View all my benefits",
+      noticeReal: "Plan details for {county} County, {state}, {year}, from Medicare's public plan data (CMS). Always confirm with your plan.",
+      plansForReal: { medicare: "Medicare plans in {county} County, {year}", medicaid: "Medicaid plans", both: "Plans for people with Medicare, Medicaid, or both, in {county} County, {year}" },
+      plansNoteReal: "{n} plans sold in {county} County. Plan names and numbers come from CMS. Florida Medicaid plans are a sample for now.",
+      planSearch: "Find your plan: type the company or plan name on your card",
+      planSearchNone: "No plan matches. Try just the company name, such as Humana or Devoted.",
+      planShown: "Showing {n} of {total}",
+      planSample: "(sample)",
+      planNew: "New in {year}",
+      cmsSource: "{doc}, {section}",
+      cmsCap: "The plan data this answer comes from",
+      cmsField: "Field",
+      cmsValue: "Value",
+      cmsOpen: "Download the CMS file",
+      cmsRange: "When there is a minimum and a maximum, such as $0–$50, the cost depends on the exact service or place. Your plan's Evidence of Coverage has the details.",
+      noData: "The plan data doesn't answer this question for {plan}. Call Member Services at {phone}, or read your plan's Evidence of Coverage.",
+      changesLink: "What changes in {year}",
+      changesTitle: "What changes in {year}",
+      changesHelp: "Your plan's costs for {prev} compared with {year}, from Medicare's plan data. Your plan also mails an Annual Notice of Change each fall.",
+      changesNone: "Nothing we track changes for {plan}.",
+      changesNewPlan: "{plan} is new in {year}, so there is nothing to compare.",
+      changesBefore: "{year}",
+      changesAfter: "{year}",
       allTitle: "All your benefits",
-      allHelp: "Everything your plan documents say about the common needs. Tap \"See the page\" to read the exact words in your plan document.",
-      allSee: "See the page",
+      allHelp: "What your plan covers for the most common needs, and what you pay. Tap \"See the source\" to see exactly where each answer comes from.",
+      allSee: "See the source",
       extrasLink: "Extra help you may qualify for",
       extrasTitle: "Extra help you may qualify for",
       extrasHelp: "These don't come with your plan automatically. You have to apply, or ask your plan to turn them on. Each card says who to call and what to ask.",
@@ -157,9 +189,31 @@
       back: "Atrás",
       plansNext: "Siguiente: lo que necesita",
       viewBenefits: "Ver todos mis beneficios",
+      noticeReal: "Datos de planes del condado de {county}, {state}, {year}, de los datos públicos de planes de Medicare (CMS). Confirme siempre con su plan.",
+      plansForReal: { medicare: "Planes de Medicare en el condado de {county}, {year}", medicaid: "Planes de Medicaid", both: "Planes para personas con Medicare, Medicaid o los dos, en el condado de {county}, {year}" },
+      plansNoteReal: "{n} planes que se venden en el condado de {county}. Los nombres y números de los planes vienen de CMS. Los planes de Medicaid de la Florida son de muestra por ahora.",
+      planSearch: "Busque su plan: escriba la compañía o el nombre del plan de su tarjeta",
+      planSearchNone: "Ningún plan coincide. Pruebe solo con el nombre de la compañía, como Humana o Devoted.",
+      planShown: "Mostrando {n} de {total}",
+      planSample: "(muestra)",
+      planNew: "Nuevo en {year}",
+      cmsSource: "{doc}, {section}",
+      cmsCap: "Los datos del plan de donde viene esta respuesta",
+      cmsField: "Campo",
+      cmsValue: "Valor",
+      cmsOpen: "Descargar el archivo de CMS",
+      cmsRange: "Cuando hay un mínimo y un máximo, como $0 a $50, el costo depende del servicio o del lugar exacto. La Evidencia de Cobertura de su plan tiene los detalles.",
+      noData: "Los datos del plan no responden esta pregunta para {plan}. Llame a Servicios para Miembros al {phone}, o lea la Evidencia de Cobertura de su plan.",
+      changesLink: "Qué cambia en {year}",
+      changesTitle: "Qué cambia en {year}",
+      changesHelp: "Los costos de su plan en {prev} comparados con {year}, de los datos de planes de Medicare. Su plan también le envía un Aviso Anual de Cambios cada otoño.",
+      changesNone: "No cambia nada de lo que revisamos para {plan}.",
+      changesNewPlan: "{plan} es nuevo en {year}, así que no hay nada que comparar.",
+      changesBefore: "{year}",
+      changesAfter: "{year}",
       allTitle: "Todos sus beneficios",
-      allHelp: "Todo lo que dicen los documentos de su plan sobre las necesidades comunes. Toque \"Ver la página\" para leer las palabras exactas en el documento de su plan.",
-      allSee: "Ver la página",
+      allHelp: "Lo que cubre su plan para las necesidades más comunes, y lo que usted paga. Toque \"Ver la fuente\" para ver exactamente de dónde viene cada respuesta.",
+      allSee: "Ver la fuente",
       extrasLink: "Ayuda adicional para la que podría calificar",
       extrasTitle: "Ayuda adicional para la que podría calificar",
       extrasHelp: "Esto no viene con su plan automáticamente. Tiene que solicitarlo, o pedirle a su plan que lo active. Cada tarjeta dice a quién llamar y qué preguntar.",
@@ -221,6 +275,7 @@
     topic: "have",           // topic id, or "none" / "empty"
     sex: "man",              // step 3 body picture: "man" or "woman"
     notSureOpen: false,
+    planFilter: "",          // step 2 plan search
     error: ""
   };
 
@@ -247,6 +302,9 @@
   /* ---------- helpers ---------- */
 
   var $ = function (id) { return document.getElementById(id); };
+  var realVars = function () {
+    return REAL ? { county: REAL.meta.county, state: REAL.meta.state, year: REAL.meta.year, prev: REAL.meta.prevYear } : {};
+  };
   var t = function (key, vars) {
     var s = UI[state.lang][key];
     if (s == null) s = UI.en[key] || "";
@@ -285,6 +343,7 @@
   }
   /* The plan to pre-check: the one that matches exactly. */
   function defaultPlans(has) {
+    if (REAL) return [];
     return plansFor(has).filter(function (p) { return p.has.length === has.length; })
       .map(function (p) { return p.id; });
   }
@@ -315,7 +374,8 @@
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang));
     });
-    document.title = t("brand") + " (demo)";
+    document.title = t("brand") + (REAL ? "" : " (demo)");
+    if (REAL) document.querySelectorAll('[data-i18n="notice"]').forEach(function (n) { n.textContent = t("noticeReal", realVars()); });
   }
 
   function renderSteps() {
@@ -397,18 +457,59 @@
     var who = state.has.length === 2 ? "both" : state.has[0];
     box.appendChild(el("h2", null, t("plansTitle")));
     box.appendChild(el("p", "setup-help", t(fits.length > 1 ? "plansHelpMany" : "plansHelp1")));
-    box.appendChild(el("p", "setup-group", UI[state.lang].plansFor[who]));
+    if (REAL) {
+      var rv = realVars();
+      box.appendChild(el("p", "setup-group", UI[state.lang].plansForReal[who].replace("{county}", rv.county).replace("{year}", rv.year)));
+      // Dual plans first for people with both, then by company.
+      fits = fits.slice().sort(function (a, b) {
+        var da = a.has.length === state.has.length ? 0 : 1, db = b.has.length === state.has.length ? 0 : 1;
+        return da - db || (a.sample ? 1 : 0) - (b.sample ? 1 : 0);
+      });
+    } else {
+      box.appendChild(el("p", "setup-group", UI[state.lang].plansFor[who]));
+    }
     var list = el("div", "options");
-    fits.forEach(function (p) {
-      list.appendChild(option(state.plans.indexOf(p.id) !== -1, p.name, p.kind[state.lang], function (on) {
+    var shown = el("p", "plan-count");
+    var none = el("p", "setup-note", t("planSearchNone"));
+    none.hidden = true;
+    var rows = fits.map(function (p) {
+      var title = p.name + (p.sample ? " " + t("planSample") : "");
+      var desc = p.kind[state.lang] + (p.newPlan ? " · " + t("planNew", { year: p.year }) : "");
+      var row = option(state.plans.indexOf(p.id) !== -1, title, desc, function (on) {
         toggle(state.plans, p.id, on);
         state.error = "";
         var err = box.querySelector(".error");
         if (err) err.remove();
-      }));
+      });
+      row.setAttribute("data-search", norm(p.name + " " + (p.org || "") + " " + p.id));
+      list.appendChild(row);
+      return row;
     });
+    if (REAL && fits.length > 6) {
+      var lab = el("label", "plan-search-label", t("planSearch"));
+      lab.setAttribute("for", "plan-search");
+      var search = document.createElement("input");
+      search.id = "plan-search"; search.type = "search"; search.className = "plan-search"; search.autocomplete = "off";
+      search.value = state.planFilter || "";
+      var filter = function () {
+        state.planFilter = search.value;
+        var q = norm(search.value), n = 0;
+        rows.forEach(function (r, i) {
+          var hit = !q || r.getAttribute("data-search").indexOf(q) !== -1 || state.plans.indexOf(fits[i].id) !== -1;
+          r.hidden = !hit; if (hit) n++;
+        });
+        shown.textContent = t("planShown", { n: n, total: fits.length });
+        none.hidden = n > 0;
+      };
+      search.addEventListener("input", filter);
+      box.appendChild(lab);
+      box.appendChild(search);
+      box.appendChild(shown);
+      filter();
+    }
     box.appendChild(list);
-    box.appendChild(el("p", "setup-note", t("plansNote")));
+    box.appendChild(none);
+    box.appendChild(el("p", "setup-note", REAL ? t("plansNoteReal", { n: fits.filter(function (p) { return p.real; }).length, county: realVars().county }) : t("plansNote")));
     if (state.error) box.appendChild(el("p", "error", state.error));
     var actions = el("div", "setup-actions");
     actions.appendChild(button("secondary", t("back"), function () { state.error = ""; go(1); }));
@@ -625,7 +726,10 @@
   function renderTopics() {
     var list = $("topics");
     list.textContent = "";
-    [["all", t("allTitle")], ["extras", t("extrasLink")]].forEach(function (pin) {
+    var pins = [["all", t("allTitle")]];
+    if (REAL) pins.push(["changes", t("changesLink", realVars())]);
+    pins.push(["extras", t("extrasLink")]);
+    pins.forEach(function (pin) {
       var li = el("li", "pinned");
       var b = button(null, pin[1], function () { $("q").value = ""; show(pin[0], true); });
       if (pin[0] === state.topic) b.setAttribute("aria-current", "true");
@@ -660,6 +764,73 @@
     return fig;
   }
 
+  /* The CMS fields an answer was built from, shown like the page of a plan
+     document: the file, the section, and each field with its value. */
+  function cmsCard(plan, cite) {
+    var fig = el("figure", "sheet-wrap");
+    fig.appendChild(el("figcaption", null, t("cmsCap")));
+    var paper = el("div", "sheet cms-sheet");
+    var hasRange = cite.fields.some(function (f) { return /_max/.test(f[0]); });
+    paper.appendChild(el("p", "sheet-plan", plan.name + " · " + plan.id));
+    paper.appendChild(el("h3", null, cite.doc + (cite.file !== "landscape" ? " · " + cite.file : "")));
+    paper.appendChild(el("p", "cms-section", cite.section));
+    var table = el("table", "cms-fields");
+    var head = el("tr");
+    head.appendChild(el("th", null, t("cmsField")));
+    head.appendChild(el("th", null, t("cmsValue")));
+    table.appendChild(head);
+    cite.fields.forEach(function (f) {
+      var tr = el("tr");
+      var td = el("td");
+      td.appendChild(el("span", "cms-title", f[1]));
+      td.appendChild(el("code", null, f[0]));
+      tr.appendChild(td);
+      var v = el("td");
+      v.appendChild(el("mark", null, String(f[2])));
+      tr.appendChild(v);
+      table.appendChild(tr);
+    });
+    paper.appendChild(table);
+    if (hasRange) paper.appendChild(el("p", "cms-note", t("cmsRange")));
+    var a = el("a", "cms-link", t("cmsOpen"));
+    a.href = cite.url; a.rel = "noopener"; a.target = "_blank";
+    var pl = el("p"); pl.appendChild(a);
+    paper.appendChild(pl);
+    fig.appendChild(paper);
+    return fig;
+  }
+
+  function renderChanges(box, plans) {
+    var rv = realVars();
+    box.appendChild(el("h2", null, t("changesTitle", rv)));
+    box.appendChild(el("p", "plain", t("changesHelp", rv)));
+    plans.forEach(function (plan) {
+      var part = el("section", "plan-answer");
+      part.appendChild(el("h3", "plan-name", plan.name));
+      if (!plan.real) { part.appendChild(el("p", "plain", t("changesNone", { plan: plan.name }))); box.appendChild(part); return; }
+      if (plan.newPlan) { part.appendChild(el("p", "plain", t("changesNewPlan", { plan: plan.name, year: rv.year }))); box.appendChild(part); return; }
+      var list = CHANGES.filter(function (c) { return c.plan_id === plan.id; });
+      if (!list.length) { part.appendChild(el("p", "plain", t("changesNone", { plan: plan.name }))); box.appendChild(part); return; }
+      var ul = el("ul", "benefit-list");
+      list.forEach(function (c) {
+        var topic = topicById(c.topic);
+        var li = el("li", "change-row");
+        li.appendChild(el("span", "benefit-q", topic.q[state.lang]));
+        var was = el("span", "change-old");
+        was.appendChild(el("span", "change-year", String(rv.prev)));
+        was.appendChild(el("s", null, c.before.pay[state.lang]));
+        var now = el("span", "change-new");
+        now.appendChild(el("span", "change-year", String(rv.year)));
+        now.appendChild(el("span", null, c.after.pay[state.lang]));
+        li.appendChild(was);
+        li.appendChild(now);
+        ul.appendChild(li);
+      });
+      part.appendChild(ul);
+      box.appendChild(part);
+    });
+  }
+
   function renderAnswer() {
     var box = $("answer");
     box.textContent = "";
@@ -674,6 +845,7 @@
 
     if (state.topic === "all") { renderAllBenefits(box, plans); return; }
     if (state.topic === "extras") { renderExtras(box, plans); return; }
+    if (state.topic === "changes") { renderChanges(box, plans); return; }
 
     var topic = topicById(state.topic);
     box.appendChild(el("h2", null, topic.q[state.lang]));
@@ -684,6 +856,11 @@
       var ans = plan.answers[topic.id];
       var part = el("section", "plan-answer");
       if (plans.length > 1) part.appendChild(el("h3", "plan-name", plan.name));
+      if (!ans) {
+        part.appendChild(el("p", "plain", t("noData", { plan: plan.name, phone: plan.phone || "" })));
+        box.appendChild(part);
+        return;
+      }
       part.appendChild(el("p", "plain", ans.a[state.lang]));
 
       var pay = el("p", "pay");
@@ -691,16 +868,21 @@
       pay.appendChild(el("span", "pay-value", ans.pay[state.lang]));
       part.appendChild(pay);
 
-      var page = plan.pages.filter(function (p) { return p.page === ans.cite.page; })[0];
-      var numbered = /^[0-9.]+$/.test(page.section);
       var src = el("p", "source");
       src.appendChild(el("span", "source-label", t("source")));
-      src.appendChild(el("span", "source-value", t(numbered ? "sourceLine" : "sourceLineNoSection", {
-        doc: plan.docTitle, page: page.page, section: page.section
-      })));
-      part.appendChild(src);
-
-      part.appendChild(sheet(plan, ans.cite));
+      if (ans.cite.kind === "cms") {
+        src.appendChild(el("span", "source-value", t("cmsSource", { doc: ans.cite.doc, section: ans.cite.section })));
+        part.appendChild(src);
+        part.appendChild(cmsCard(plan, ans.cite));
+      } else {
+        var page = plan.pages.filter(function (p) { return p.page === ans.cite.page; })[0];
+        var numbered = /^[0-9.]+$/.test(page.section);
+        src.appendChild(el("span", "source-value", t(numbered ? "sourceLine" : "sourceLineNoSection", {
+          doc: plan.docTitle, page: page.page, section: page.section
+        })));
+        part.appendChild(src);
+        part.appendChild(sheet(plan, ans.cite));
+      }
       box.appendChild(part);
     });
   }
@@ -717,10 +899,11 @@
       TOPICS.forEach(function (topic) {
         var ans = plan.answers[topic.id];
         if (!ans) return;
+        var where = ans.cite.kind === "cms" ? "CMS" : ans.cite.page;
         var li = el("li", "benefit-row");
         li.appendChild(el("span", "benefit-q", topic.q[state.lang]));
         li.appendChild(el("span", "benefit-pay", ans.pay[state.lang]));
-        var b = button("link benefit-see", t("allSee") + " (" + ans.cite.page + ")", function () { show(topic.id, true); });
+        var b = button("link benefit-see", t("allSee") + " (" + where + ")", function () { show(topic.id, true); });
         b.setAttribute("aria-label", t("allSee") + ": " + topic.q[state.lang]);
         li.appendChild(b);
         list.appendChild(li);

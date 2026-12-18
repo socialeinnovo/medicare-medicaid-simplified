@@ -33,15 +33,19 @@ export function matchTopic(db, question) {
   return { topic_id, score };
 }
 
-export function listPlans(db, { medicare, medicaid, year, lang } = {}) {
+export function listPlans(db, { medicare, medicaid, year, lang, state, county, demo, query } = {}) {
   const l = pick(lang);
   year ??= latestYear(db);
+  const qn = query ? norm(query) : null;
   // A plan fits when every program it needs is one the person has.
   return db.prepare("SELECT * FROM plans WHERE year = ? ORDER BY name").all(year)
+    .filter((p) => (demo === undefined || !!p.demo === demo) && (!state || p.state === state) &&
+      (!county || p.county === county) && (!qn || norm(p.name + " " + p.id).includes(qn)))
     .filter((p) => (medicare === undefined && medicaid === undefined) ||
       ((!p.medicare || medicare) && (!p.medicaid || medicaid)))
     .map((p) => ({ plan_id: p.id, year: p.year, name: p.name, needs_medicare: !!p.medicare,
-                   needs_medicaid: !!p.medicaid, kind: p[`kind_${l}`], phone: p.phone, demo: !!p.demo }));
+                   needs_medicaid: !!p.medicaid, kind: p[`kind_${l}`], phone: p.phone, demo: !!p.demo,
+                   state: p.state, county: p.county }));
 }
 
 export function listTopics(db, { lang } = {}) {

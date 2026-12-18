@@ -97,6 +97,7 @@ branch, root folder.
 | `index.html` | The page |
 | `styles.css` | All styling |
 | `app.js` | The four steps, the body picture and its tap areas, language switch, question matching, rendering |
+| `data/real/` | Real plans built from CMS files by `ingest/cms-county.mjs` (generated, don't edit) |
 | `data/how-it-works.js` | The "How do Medicare and Medicaid work?" explainer under the intro, in English and Spanish |
 | `data/programs.js` | Real programs that need their own sign-up (Extra Help, Medicare Savings Programs, Medicaid, SNAP, long-term care at home, plan extras), with who to call and what to ask |
 | `body.js` | The male and female figures, front and back, for step 3 |
@@ -152,6 +153,15 @@ Interface text (buttons, headings, notices) is in the `UI` object at the top of
 phrases from each topic. The topic with the highest score wins. If nothing
 matches, the page says the documents do not answer the question. This stands
 in for the AI step and is not meant to scale.
+
+## Real plans (Miami-Dade, 2027)
+
+The page now uses real Medicare Advantage plans sold in Miami-Dade County in
+2027: 95 plans, built from Medicare's public plan data (the CMS Plan Benefit
+Package and Landscape files). Each answer shows the CMS file, section, fields
+and values it came from, and "What changes in 2027" compares each plan with
+2026. Florida Medicaid plans are still a sample. To rebuild or add a county,
+see [ingest/SOURCES.md](ingest/SOURCES.md).
 
 ## Database and MCP server
 
