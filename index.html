@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicare and Medicaid, Simplified (demo)</title>
+<meta name="description" content="A demo of a free, bilingual tool that reads your own plan documents and tells you what is covered, with the page it came from.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="rail">
+  <div class="rail-inner">
+    <p class="brand" data-i18n="brand">Medicare and Medicaid, Simplified</p>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="es" aria-pressed="false">Español</button>
+    </div>
+  </div>
+  <div class="stripe" aria-hidden="true"></div>
+</header>
+
+<p class="notice" data-i18n="notice">Demo with made-up plans. Nothing here is a real plan, price or phone number.</p>
+
+<main>
+  <section class="intro">
+    <h1 data-i18n="headline">Know what your plan covers, and see the page that says so.</h1>
+    <p class="lede" data-i18n="lede">Tell us what you have, pick your plans, and say what you need care for. The answer comes from your own plan documents, so it is the same answer every time.</p>
+  </section>
+
+  <ol id="steps" class="steps" aria-label="Steps"></ol>
+
+  <section id="setup" class="setup"></section>
+
+  <section id="summary" class="summary" hidden></section>
+
+  <div id="bench" class="bench" hidden>
+    <section class="ask" aria-labelledby="ask-h">
+      <h2 id="ask-h" data-i18n="askTitle">Ask about your plans</h2>
+      <form id="ask-form" class="ask-form">
+        <label for="q" data-i18n="askLabel">Type your question</label>
+        <div class="ask-row">
+          <input id="q" name="q" type="text" autocomplete="off">
+          <button type="submit" data-i18n="askButton">Find the answer</button>
+        </div>
+      </form>
+
+      <p class="or" data-i18n="orPick">Or pick a common question</p>
+      <ul id="topics" class="topics"></ul>
+    </section>
+
+    <section class="result" aria-live="polite">
+      <article id="answer" class="answer"></article>
+    </section>
+  </div>
+
+  <section class="how">
+    <h2 data-i18n="howTitle">How the full version will work</h2>
+    <ol>
+      <li><strong data-i18n="how1t">Take a photo of your cards and plan booklets.</strong> <span data-i18n="how1b">Any plan, any state. The reading happens on your own phone or computer, so your papers stay with you.</span></li>
+      <li><strong data-i18n="how2t">Ask your question in English or Spanish.</strong> <span data-i18n="how2b">Use your own words. No menus, no hold music.</span></li>
+      <li><strong data-i18n="how3t">Get a plain answer and the page it came from.</strong> <span data-i18n="how3b">If your documents do not answer the question, the tool says so. It does not guess.</span></li>
+    </ol>
+  </section>
+
+  <section class="about">
+    <h2 data-i18n="aboutTitle">What this demo is, and is not</h2>
+    <p data-i18n="about1">This page shows the idea with three made-up plans and fourteen prepared questions. It does not use an AI model yet, and it cannot read your documents.</p>
+    <p data-i18n="about2">The finished tool will be free and open source. It will never sell or recommend a plan, and it takes no commissions.</p>
+    <p data-i18n="about3">This is general information, not medical, legal or insurance advice. For your real coverage, check your own plan documents or call the number on your card.</p>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="footer">Built by Rogelio Vargas, Sociale Innovo Labs. Open source under the MIT license.</p>
+</footer>
+
+<script src="data/plans.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+/* Medicare and Medicaid, Simplified: demo styles.
+   Idea: a desk with one sheet of paper on it. The only loud thing on the page
+   is the highlighter mark on the sentence the answer came from.
+   Type is large on purpose. The audience is older adults. */
+
+:root {
+  --desk: #E6ECF2;      /* cool grey-blue surface behind everything */
+  --paper: #FFFFFF;
+  --ink: #12203A;       /* navy, used for text and the top rail */
+  --ink-soft: #46556E;
+  --rule: #C3CEDB;
+  --card-red: #B4232C;  /* the red of the stripe on a Medicare card */
+  --card-blue: #1F4E8C;
+  --marker: #FFE352;    /* highlighter */
+  --sans: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 112.5%; }           /* 18px base */
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.55;
+}
+
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+
+button, input { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--card-blue);
+  outline-offset: 3px;
+}
+
+/* ---------- top rail ---------- */
+
+.rail { background: var(--ink); color: #fff; }
+
+.rail-inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand { font-weight: 600; font-size: 1.05rem; }
+
+.lang { display: flex; border: 2px solid #fff; border-radius: 4px; overflow: hidden; }
+
+.lang button {
+  background: transparent;
+  color: #fff;
+  border: 0;
+  padding: 0.45rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.lang button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.lang button:focus-visible { outline-color: var(--marker); outline-offset: -4px; }
+
+/* the red, white and blue band from the card */
+.stripe {
+  height: 10px;
+  background: linear-gradient(
+    to bottom,
+    var(--card-red) 0 40%,
+    #fff 40% 60%,
+    var(--card-blue) 60% 100%
+  );
+}
+
+.notice {
+  background: var(--marker);
+  color: var(--ink);
+  text-align: center;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ---------- page frame ---------- */
+
+main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+.intro { padding: 2.75rem 0 2.25rem; max-width: 46rem; }
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.lede { margin-top: 1rem; font-size: 1.15rem; color: var(--ink-soft); max-width: 38rem; }
+
+h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.25; }
+
+/* ---------- the bench: questions left, answer and page right ---------- */
+
+.bench { display: grid; gap: 2rem; }
+
+@media (min-width: 900px) {
+  .bench { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 3rem; align-items: start; }
+}
+
+.ask-form { margin-top: 1rem; }
+.ask-form label { display: block; font-weight: 500; margin-bottom: 0.4rem; }
+
+.ask-row { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.ask-row input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.ask-row input::placeholder { color: #6B788C; }
+
+.ask-row button, .primary, .secondary {
+  min-height: 52px;
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ask-row button:hover, .primary:hover { background: var(--card-blue); border-color: var(--card-blue); }
+
+.or { margin-top: 1.75rem; font-weight: 500; }
+
+.topics { list-style: none; padding: 0; margin-top: 0.5rem; border-top: 1px solid var(--rule); }
+.topics li { border-bottom: 1px solid var(--rule); }
+
+.topics button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-left: 6px solid transparent;
+  padding: 0.8rem 0.75rem;
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.topics button:hover { background: rgba(255, 255, 255, 0.6); }
+
+.topics button[aria-current="true"] {
+  background: var(--paper);
+  border-left-color: var(--card-red);
+  font-weight: 600;
+}
+
+/* ---------- answer ---------- */
+
+.answer h2 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; }
+
+.plain { margin-top: 0.9rem; font-size: 1.25rem; line-height: 1.5; max-width: 38rem; }
+
+.pay, .source {
+  margin-top: 1.4rem;
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 1rem;
+  border-left: 6px solid var(--card-blue);
+}
+
+.pay-label, .source-label { font-size: 0.9rem; color: var(--ink-soft); font-weight: 500; }
+.pay-value { font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+.source { border-left-color: var(--marker); }
+.source-value { font-weight: 500; }
+
+.doc-lang { margin-top: 1rem; font-size: 0.9rem; color: var(--ink-soft); max-width: 38rem; }
+
+/* ---------- the sheet of paper ---------- */
+
+.sheet-wrap { margin-top: 2.25rem; }
+
+.sheet-wrap figcaption { font-size: 0.9rem; font-weight: 500; color: var(--ink-soft); margin-bottom: 0.5rem; }
+
+.sheet {
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.7;
+  padding: 2.25rem clamp(1.25rem, 5vw, 3.25rem) 1.5rem;
+  max-width: 42rem;
+  box-shadow: 0 1px 0 #B5C1CF, 0 14px 28px -18px rgba(18, 32, 58, 0.55);
+  transform: rotate(-0.35deg);
+}
+
+.sheet-plan {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.sheet h3 { font-size: 1.1rem; font-weight: 500; line-height: 1.35; margin-bottom: 0.9rem; white-space: pre-wrap; }
+.sheet p + p { margin-top: 0.9rem; }
+
+.sheet mark {
+  background: var(--marker);
+  color: inherit;
+  padding: 0.12em 0.15em;
+  border-radius: 3px 8px 4px 9px;          /* uneven, like a marker stroke */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.sheet .sheet-folio {
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  margin-top: 1.75rem;
+}
+
+/* ---------- steps, setup and summary ---------- */
+
+[hidden] { display: none !important; }
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 0 0 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--ink);
+  scroll-margin-top: 1rem;
+}
+
+.steps li { counter-increment: step; color: var(--ink-soft); font-weight: 500; display: flex; align-items: center; gap: 0.55rem; }
+
+.steps li::before {
+  content: counter(step);
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid var(--ink-soft);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.steps li[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.steps li[aria-current="step"]::before { background: var(--ink); border-color: var(--ink); color: #fff; }
+.steps li.done::before { background: var(--card-blue); border-color: var(--card-blue); color: #fff; }
+
+.setup { max-width: 40rem; }
+.setup h2 { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; }
+.setup h2:focus, .summary + .bench h2:focus { outline: none; }
+.setup-help { margin-top: 0.5rem; font-size: 1.1rem; color: var(--ink-soft); }
+.setup-group { margin-top: 1.5rem; font-weight: 600; }
+.setup-note { margin-top: 1rem; font-size: 0.9rem; color: var(--ink-soft); }
+
+.options { margin-top: 1rem; display: grid; gap: 0.75rem; }
+.setup-group + .options { margin-top: 0.6rem; }
+
+.option {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+}
+
+.option:has(input:checked) { border-left: 10px solid var(--card-red); padding-left: calc(1.1rem - 8px); }
+.option:has(input:focus-visible) { outline: 3px solid var(--card-blue); outline-offset: 3px; }
+
+.option input { width: 1.6rem; height: 1.6rem; margin: 0.15rem 0 0; accent-color: var(--ink); flex: none; }
+.option input:focus-visible { outline: none; }
+.option-text { display: grid; gap: 0.15rem; }
+.option-title { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.option-desc { color: var(--ink-soft); }
+
+.link {
+  margin-top: 1.1rem;
+  background: none;
+  border: 0;
+  padding: 0.4rem 0;
+  min-height: 44px;
+  color: var(--card-blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.not-sure { margin-top: 0.4rem; padding-left: 1rem; border-left: 6px solid var(--marker); }
+
+.error { margin-top: 1rem; padding: 0.6rem 0.9rem; border: 2px solid var(--card-red); background: var(--paper); font-weight: 600; }
+
+.setup-actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.secondary { background: transparent; color: var(--ink); }
+.secondary:hover { background: var(--paper); }
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--paper);
+  border-left: 10px solid var(--card-red);
+  padding: 1rem 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
+.summary dt { color: var(--ink-soft); font-weight: 500; }
+.summary dd { margin: 0; font-weight: 600; }
+
+@media (max-width: 599px) { .summary dl { grid-template-columns: 1fr; } .summary dd { margin-bottom: 0.4rem; } }
+
+/* ---------- step 3: what do you need care for ---------- */
+
+.setup:has(.need) { max-width: none; }
+
+.need { margin-top: 1.5rem; display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .need { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+
+.need-panel { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 1.25rem; }
+.need-panel h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.panel-help { color: var(--ink-soft); }
+.panel-sub { margin-top: 0.75rem; font-weight: 600; }
+.quick-title { margin-top: 1.75rem; }
+
+.body-map { margin-top: 0.5rem; }
+.body-map svg { display: block; width: 100%; height: auto; }
+.body-map .figure { fill: #D5DEE8; }
+.body-map .spot { cursor: pointer; fill: rgba(31, 78, 140, 0.16); stroke: var(--card-blue); stroke-width: 2; }
+.body-map .spot:hover { fill: rgba(31, 78, 140, 0.35); }
+.body-map .spot.on { fill: var(--marker); stroke: var(--ink); stroke-width: 3; }
+.body-map .lead { stroke: var(--ink-soft); stroke-width: 1.5; }
+.body-map .lbl { font-family: var(--sans); font-size: 19px; fill: var(--ink); }
+.body-map .lbl.on { font-weight: 600; }
+.body-map .cap { font-family: var(--sans); font-size: 17px; fill: var(--ink-soft); }
+
+@media (max-width: 599px) { .body-map .lbl, .body-map .lead { display: none; } }
+
+.area-list { margin-top: 0.4rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.25rem 1rem; }
+.area { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; cursor: pointer; }
+.area input { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--ink); flex: none; }
+.area:has(input:checked) { font-weight: 600; }
+
+.type-form { margin-top: 0.75rem; }
+.type-form label { display: block; font-weight: 500; margin-bottom: 0.4rem; }
+.type-form input { width: 100%; min-height: 52px; padding: 0.6rem 0.8rem; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); }
+.type-form input::placeholder { color: #6B788C; }
+
+.quick { margin-top: 0.75rem; display: grid; gap: 0.6rem; max-width: 30rem; }
+
+.choice {
+  text-align: left;
+  min-height: 52px;
+  padding: 0.7rem 1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.choice:hover { background: var(--ink); color: #fff; }
+
+.service-area { margin-top: 1.75rem; font-size: 1.25rem; font-weight: 600; }
+
+.summary-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* ---------- answers from more than one plan ---------- */
+
+.two-plans { margin-top: 0.9rem; padding-left: 1rem; border-left: 6px solid var(--marker); max-width: 38rem; }
+.plan-answer + .plan-answer { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+.plan-name { font-size: 1.15rem; font-weight: 600; margin-top: 1.5rem; }
+.plan-answer + .plan-answer .plan-name { margin-top: 0; }
+
+/* ---------- lower sections ---------- */
+
+.how, .about {
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--ink);
+  max-width: 44rem;
+}
+
+.how ol { margin-top: 1rem; padding-left: 1.4rem; }
+.how li { padding-left: 0.3rem; }
+.how li + li { margin-top: 0.9rem; }
+.how li::marker { font-weight: 600; }
+
+.about p { margin-top: 0.9rem; }
+
+footer {
+  background: var(--ink);
+  color: #fff;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet mark { animation: stroke 0.5s ease-out; }
+  @keyframes stroke {
+    from { background-size: 0 100%; }
+    to { background-size: 100% 100%; }
+  }
+  .sheet mark {
+    background-image: linear-gradient(var(--marker), var(--marker));
+    background-repeat: no-repeat;
+    background-color: transparent;
+  }
+}
+
+@media print {
+  .rail, .notice, .ask, .steps, .summary, footer { display: none; }
+  body { background: #fff; }
+  .sheet { box-shadow: none; transform: none; }
+}

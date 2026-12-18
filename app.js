@@ -1,0 +1,696 @@
+/* Medicare and Medicaid, Simplified: demo logic.
+   No network calls and no AI model. The flow is four steps:
+     1. What do you currently have?   (Medicare, Medicaid, or both)
+     2. Select your plans             (sample plans that fit step 1)
+     3. What do you need care for?    (tap a body picture, or type it)
+     4. Your answer                   (looked up in data/plans.js)
+   Every answer points at a paragraph in that plan's sample document. */
+(function () {
+  "use strict";
+
+  var TOPICS = window.TOPICS;
+  var PLANS = window.PLANS;
+  var AREAS = window.AREAS;
+  var NEEDS = window.NEEDS;
+
+  var UI = {
+    en: {
+      brand: "Medicare and Medicaid, Simplified",
+      notice: "Demo with made-up plans. Nothing here is a real plan, price or phone number.",
+      headline: "Know what your plan covers, and see the page that says so.",
+      lede: "Tell us what you have, pick your plans, and say what you need care for. The answer comes from your own plan documents, so it is the same answer every time.",
+      step1: "What you have",
+      step2: "Your plans",
+      step3: "What you need",
+      step4: "Your answer",
+      needTitle: "What do you need care for?",
+      needHelp: "Tap the picture, type it, or pick a button. Any one of the three works.",
+      bodyTitle: "Tap the part of the body",
+      bodyHelp: "You can pick more than one.",
+      bodyList: "Or check it on this list",
+      front: "Front",
+      backSide: "Back",
+      typeTitle: "Or type what you are looking for",
+      typeLabel: "What do you need?",
+      typePlaceholder: "Example: cataract surgery",
+      quickTitle: "Or pick one of these",
+      needNext: "Next",
+      needError: "Tap a part of the body, type what you need, or pick one of the buttons.",
+      servicesTitle: "What do you need?",
+      servicesHelp: "Pick one to see what your plans cover.",
+      servicesNote: "This demo has its own list for eyes, ears, and mouth and teeth. Other parts of the body show general care for now.",
+      another: "Pick another need",
+      haveTitle: "What do you currently have?",
+      haveHelp: "Check every one you have. Many people have both.",
+      medicare: "Medicare",
+      medicareDesc: "A red, white and blue card from the federal government. Most people get it at 65.",
+      medicaid: "Medicaid",
+      medicaidDesc: "A card from your state, or from a health plan your state works with.",
+      notSure: "I am not sure what I have",
+      notSureBody: "Look in your wallet or with your medical papers. A red, white and blue card that says Medicare Health Insurance means you have Medicare. A card from your state, or from a health plan that mentions your state's program, means you have Medicaid. If you have a card from an insurance company, it may be a Medicare plan, a Medicaid plan, or one plan for both. The full version will read a photo of your cards and tell you.",
+      haveNext: "Next: select your plans",
+      haveError: "Check Medicare, Medicaid, or both to continue.",
+      plansTitle: "Select your plans",
+      plansHelp1: "Check the plan named on your card.",
+      plansHelpMany: "Check every plan named on your cards. Some people have one plan for both Medicare and Medicaid. Others have one plan for each.",
+      plansNote: "This demo has three sample plans. The full version will find your real plan from a photo of your card.",
+      plansFor: { medicare: "Sample plans for people with Medicare", medicaid: "Sample plans for people with Medicaid", both: "Sample plans for people with Medicare and Medicaid" },
+      back: "Back",
+      plansNext: "Next: what you need",
+      plansError: "Check at least one plan to continue.",
+      summaryHave: "You have",
+      summaryPlans: "Your plans",
+      haveBoth: "Medicare and Medicaid",
+      change: "Change",
+      askTitle: "Ask about your plans",
+      askLabel: "Type your question",
+      askButton: "Find the answer",
+      placeholder: "Example: does my plan cover dentures?",
+      orPick: "Or pick a common question",
+      youPay: "What you pay",
+      source: "Where this comes from",
+      sourceLine: "{doc}, page {page}, section {section}",
+      sourceLineNoSection: "{doc}, page {page}",
+      sheetCap: "{plan}: {doc}, page {page}",
+      twoPlans: "You picked more than one plan, so here is what each one says. When you have both Medicare and Medicaid, Medicare pays first and Medicaid may cover what is left. The full version will combine them into one answer.",
+      docLang: "The plan documents are in English. The explanation is in the language you chose.",
+      noneTitle: "Your documents do not answer that question.",
+      noneBody: "The sample plans have nothing on it, so there is no answer to show. The full version will say the same thing instead of guessing. Try one of the common questions, or call Member Services at {phone}.",
+      emptyTitle: "Type a question first.",
+      emptyBody: "For example: what do I pay for prescriptions?",
+      howTitle: "How the full version will work",
+      how1t: "Take a photo of your cards and plan booklets.",
+      how1b: "Any plan, any state. The reading happens on your own phone or computer, so your papers stay with you.",
+      how2t: "Ask your question in English or Spanish.",
+      how2b: "Use your own words. No menus, no hold music.",
+      how3t: "Get a plain answer and the page it came from.",
+      how3b: "If your documents do not answer the question, the tool says so. It does not guess.",
+      aboutTitle: "What this demo is, and is not",
+      about1: "This page shows the idea with three made-up plans and fourteen prepared questions. It does not use an AI model yet, and it cannot read your documents.",
+      about2: "The finished tool will be free and open source. It will never sell or recommend a plan, and it takes no commissions.",
+      about3: "This is general information, not medical, legal or insurance advice. For your real coverage, check your own plan documents or call the number on your card.",
+      footer: "Built by Rogelio Vargas, Sociale Innovo Labs. Open source under the MIT license."
+    },
+    es: {
+      brand: "Medicare y Medicaid, Simplificado",
+      notice: "Demostración con planes inventados. Nada aquí es un plan, precio o teléfono real.",
+      headline: "Sepa qué cubre su plan y vea la página que lo dice.",
+      lede: "Díganos qué tiene, elija sus planes y diga para qué necesita atención. La respuesta sale de los documentos de su propio plan, así que es la misma respuesta cada vez.",
+      step1: "Lo que tiene",
+      step2: "Sus planes",
+      step3: "Lo que necesita",
+      step4: "Su respuesta",
+      needTitle: "¿Para qué necesita atención?",
+      needHelp: "Toque el dibujo, escríbalo o elija un botón. Cualquiera de las tres formas sirve.",
+      bodyTitle: "Toque la parte del cuerpo",
+      bodyHelp: "Puede elegir más de una.",
+      bodyList: "O márquela en esta lista",
+      front: "Frente",
+      backSide: "Espalda",
+      typeTitle: "O escriba lo que busca",
+      typeLabel: "¿Qué necesita?",
+      typePlaceholder: "Ejemplo: cirugía de cataratas",
+      quickTitle: "O elija una de estas",
+      needNext: "Siguiente",
+      needError: "Toque una parte del cuerpo, escriba lo que necesita o elija uno de los botones.",
+      servicesTitle: "¿Qué necesita?",
+      servicesHelp: "Elija una opción para ver qué cubren sus planes.",
+      servicesNote: "Esta demostración tiene su propia lista para ojos, oídos, y boca y dientes. Otras partes del cuerpo muestran atención general por ahora.",
+      another: "Elegir otra necesidad",
+      haveTitle: "¿Qué tiene actualmente?",
+      haveHelp: "Marque todo lo que tenga. Muchas personas tienen los dos.",
+      medicare: "Medicare",
+      medicareDesc: "Una tarjeta roja, blanca y azul del gobierno federal. La mayoría la recibe a los 65 años.",
+      medicaid: "Medicaid",
+      medicaidDesc: "Una tarjeta de su estado, o de un plan de salud que trabaja con su estado.",
+      notSure: "No estoy seguro de lo que tengo",
+      notSureBody: "Busque en su cartera o entre sus papeles médicos. Una tarjeta roja, blanca y azul que dice Medicare Health Insurance significa que tiene Medicare. Una tarjeta de su estado, o de un plan de salud que menciona el programa de su estado, significa que tiene Medicaid. Si tiene una tarjeta de una compañía de seguros, puede ser un plan de Medicare, un plan de Medicaid o un solo plan para los dos. La versión completa leerá una foto de sus tarjetas y se lo dirá.",
+      haveNext: "Siguiente: elija sus planes",
+      haveError: "Marque Medicare, Medicaid o los dos para continuar.",
+      plansTitle: "Elija sus planes",
+      plansHelp1: "Marque el plan que aparece en su tarjeta.",
+      plansHelpMany: "Marque cada plan que aparece en sus tarjetas. Algunas personas tienen un solo plan para Medicare y Medicaid. Otras tienen un plan para cada uno.",
+      plansNote: "Esta demostración tiene tres planes de muestra. La versión completa encontrará su plan real con una foto de su tarjeta.",
+      plansFor: { medicare: "Planes de muestra para personas con Medicare", medicaid: "Planes de muestra para personas con Medicaid", both: "Planes de muestra para personas con Medicare y Medicaid" },
+      back: "Atrás",
+      plansNext: "Siguiente: lo que necesita",
+      plansError: "Marque al menos un plan para continuar.",
+      summaryHave: "Usted tiene",
+      summaryPlans: "Sus planes",
+      haveBoth: "Medicare y Medicaid",
+      change: "Cambiar",
+      askTitle: "Pregunte sobre sus planes",
+      askLabel: "Escriba su pregunta",
+      askButton: "Buscar la respuesta",
+      placeholder: "Ejemplo: ¿mi plan cubre dentaduras?",
+      orPick: "O elija una pregunta común",
+      youPay: "Lo que usted paga",
+      source: "De dónde sale esto",
+      sourceLine: "{doc}, página {page}, sección {section}",
+      sourceLineNoSection: "{doc}, página {page}",
+      sheetCap: "{plan}: {doc}, página {page}",
+      twoPlans: "Eligió más de un plan, así que aquí está lo que dice cada uno. Cuando tiene Medicare y Medicaid, Medicare paga primero y Medicaid puede cubrir lo que falta. La versión completa los unirá en una sola respuesta.",
+      docLang: "Los documentos del plan están en inglés. La explicación está en el idioma que usted eligió.",
+      noneTitle: "Sus documentos no responden esa pregunta.",
+      noneBody: "Los planes de muestra no dicen nada sobre eso, así que no hay respuesta que mostrar. La versión completa dirá lo mismo en lugar de adivinar. Pruebe una de las preguntas comunes o llame a Servicios para Miembros al {phone}.",
+      emptyTitle: "Primero escriba una pregunta.",
+      emptyBody: "Por ejemplo: ¿cuánto pago por mis recetas?",
+      howTitle: "Cómo funcionará la versión completa",
+      how1t: "Tome una foto de sus tarjetas y de los folletos de su plan.",
+      how1b: "Cualquier plan, cualquier estado. La lectura se hace en su propio teléfono o computadora, así que sus papeles se quedan con usted.",
+      how2t: "Haga su pregunta en inglés o en español.",
+      how2b: "Use sus propias palabras. Sin menús ni música de espera.",
+      how3t: "Reciba una respuesta clara y la página de donde salió.",
+      how3b: "Si sus documentos no responden la pregunta, la herramienta se lo dice. No adivina.",
+      aboutTitle: "Qué es esta demostración y qué no es",
+      about1: "Esta página muestra la idea con tres planes inventados y catorce preguntas preparadas. Todavía no usa un modelo de inteligencia artificial y no puede leer sus documentos.",
+      about2: "La herramienta final será gratis y de código abierto. Nunca venderá ni recomendará un plan, y no cobra comisiones.",
+      about3: "Esta es información general, no es consejo médico, legal ni de seguros. Para su cobertura real, revise los documentos de su plan o llame al número de su tarjeta.",
+      footer: "Creado por Rogelio Vargas, Sociale Innovo Labs. Código abierto con licencia MIT."
+    }
+  };
+
+  /* ---------- state ---------- */
+
+  var state = {
+    lang: "en",
+    step: 1,                 // 1 to 4
+    needView: "pick",        // step 3: "pick" (body, type, buttons) or "services"
+    areas: [],               // body areas picked in step 3
+    typed: "",               // text typed in step 3
+    has: [],                 // "medicare", "medicaid"
+    plans: [],               // plan ids
+    topic: "have",           // topic id, or "none" / "empty"
+    notSureOpen: false,
+    error: ""
+  };
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem("mms-state");
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s.lang === "en" || s.lang === "es") state.lang = s.lang;
+      if (Array.isArray(s.has)) state.has = s.has.filter(function (h) { return h === "medicare" || h === "medicaid"; });
+      if (Array.isArray(s.plans)) state.plans = s.plans.filter(function (id) { return !!planById(id); });
+      if (s.step === 4 && state.plans.length) state.step = 4;
+    } catch (e) { /* storage unavailable or unreadable: start fresh */ }
+  }
+  function save() {
+    try {
+      window.localStorage.setItem("mms-state", JSON.stringify({
+        lang: state.lang, has: state.has, plans: state.plans, step: state.step
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- helpers ---------- */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var t = function (key, vars) {
+    var s = UI[state.lang][key];
+    if (s == null) s = UI.en[key] || "";
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace("{" + k + "}", vars[k]); });
+    return s;
+  };
+  var el = function (tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var button = function (cls, text, onClick) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  var norm = function (s) {
+    return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  };
+  function planById(id) { return PLANS.filter(function (p) { return p.id === id; })[0]; }
+  function topicById(id) { return TOPICS.filter(function (x) { return x.id === id; })[0]; }
+  function areaById(id) { return AREAS.filter(function (x) { return x.id === id; })[0]; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /* Plans that fit what the person has: every program the plan needs
+     must be one the person checked. */
+  function plansFor(has) {
+    return PLANS.filter(function (p) {
+      return p.has.every(function (h) { return has.indexOf(h) !== -1; });
+    });
+  }
+  /* The plan to pre-check: the one that matches exactly. */
+  function defaultPlans(has) {
+    return plansFor(has).filter(function (p) { return p.has.length === has.length; })
+      .map(function (p) { return p.id; });
+  }
+
+  /* Keyword match. Longer keyword phrases count for more, so "not covered"
+     beats a stray "covered". Returns a topic id or null. */
+  function match(question) {
+    var q = " " + norm(question) + " ";
+    var best = null, bestScore = 0;
+    TOPICS.forEach(function (topic) {
+      var score = 0;
+      topic.kw.forEach(function (k) {
+        if (q.indexOf(" " + norm(k) + " ") !== -1) score += norm(k).split(" ").length * 2;
+      });
+      if (score > bestScore) { bestScore = score; best = topic.id; }
+    });
+    return best;
+  }
+
+  /* ---------- rendering ---------- */
+
+  function renderStatic() {
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (n) {
+      n.textContent = t(n.getAttribute("data-i18n"));
+    });
+    $("q").placeholder = t("placeholder");
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === state.lang));
+    });
+    document.title = t("brand") + " (demo)";
+  }
+
+  function renderSteps() {
+    var list = $("steps");
+    list.textContent = "";
+    ["step1", "step2", "step3", "step4"].forEach(function (key, i) {
+      var li = el("li", null, t(key));
+      if (i + 1 === state.step) li.setAttribute("aria-current", "step");
+      if (i + 1 < state.step) li.className = "done";
+      list.appendChild(li);
+    });
+  }
+
+  function option(checked, title, desc, onChange) {
+    var label = el("label", "option");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = checked;
+    input.addEventListener("change", function () { onChange(input.checked); });
+    var text = el("span", "option-text");
+    text.appendChild(el("span", "option-title", title));
+    if (desc) text.appendChild(el("span", "option-desc", desc));
+    label.appendChild(input);
+    label.appendChild(text);
+    return label;
+  }
+
+  function toggle(list, value, on) {
+    var i = list.indexOf(value);
+    if (on && i === -1) list.push(value);
+    if (!on && i !== -1) list.splice(i, 1);
+  }
+
+  function renderSetup() {
+    var box = $("setup");
+    box.textContent = "";
+    box.hidden = state.step === 4;
+    if (state.step === 4) return;
+    if (state.step === 3) { renderNeed(box); return; }
+
+    if (state.step === 1) {
+      box.appendChild(el("h2", null, t("haveTitle")));
+      box.appendChild(el("p", "setup-help", t("haveHelp")));
+      var opts = el("div", "options");
+      ["medicare", "medicaid"].forEach(function (h) {
+        opts.appendChild(option(state.has.indexOf(h) !== -1, t(h), t(h + "Desc"), function (on) {
+          toggle(state.has, h, on);
+          state.error = "";
+          var err = box.querySelector(".error");
+          if (err) err.remove();
+        }));
+      });
+      box.appendChild(opts);
+
+      var ns = button("link", t("notSure"), function () {
+        state.notSureOpen = !state.notSureOpen;
+        renderSetup();
+      });
+      ns.setAttribute("aria-expanded", String(state.notSureOpen));
+      box.appendChild(ns);
+      if (state.notSureOpen) box.appendChild(el("p", "not-sure", t("notSureBody")));
+
+      if (state.error) box.appendChild(el("p", "error", state.error));
+      var row = el("div", "setup-actions");
+      row.appendChild(button("primary", t("haveNext"), function () {
+        if (!state.has.length) { state.error = t("haveError"); renderSetup(); return; }
+        state.error = "";
+        var fits = plansFor(state.has).map(function (p) { return p.id; });
+        state.plans = state.plans.filter(function (id) { return fits.indexOf(id) !== -1; });
+        if (!state.plans.length) state.plans = defaultPlans(state.has);
+        go(2);
+      }));
+      box.appendChild(row);
+      return;
+    }
+
+    // step 2
+    var fits = plansFor(state.has);
+    var who = state.has.length === 2 ? "both" : state.has[0];
+    box.appendChild(el("h2", null, t("plansTitle")));
+    box.appendChild(el("p", "setup-help", t(fits.length > 1 ? "plansHelpMany" : "plansHelp1")));
+    box.appendChild(el("p", "setup-group", UI[state.lang].plansFor[who]));
+    var list = el("div", "options");
+    fits.forEach(function (p) {
+      list.appendChild(option(state.plans.indexOf(p.id) !== -1, p.name, p.kind[state.lang], function (on) {
+        toggle(state.plans, p.id, on);
+        state.error = "";
+        var err = box.querySelector(".error");
+        if (err) err.remove();
+      }));
+    });
+    box.appendChild(list);
+    box.appendChild(el("p", "setup-note", t("plansNote")));
+    if (state.error) box.appendChild(el("p", "error", state.error));
+    var actions = el("div", "setup-actions");
+    actions.appendChild(button("secondary", t("back"), function () { state.error = ""; go(1); }));
+    actions.appendChild(button("primary", t("plansNext"), function () {
+      if (!state.plans.length) { state.error = t("plansError"); renderSetup(); return; }
+      state.error = "";
+      // keep the order the plans are listed in, so Medicare comes before Medicaid
+      state.plans = PLANS.map(function (p) { return p.id; }).filter(function (id) { return state.plans.indexOf(id) !== -1; });
+      state.topic = "have";
+      state.needView = "pick";
+      go(3);
+    }));
+    box.appendChild(actions);
+  }
+
+
+  /* ---------- step 3: what do you need care for? ---------- */
+
+  /* A plain figure, front and back. The tap areas are for pointer use;
+     the checklist under the picture is the keyboard and screen reader control. */
+  function bodySvg() {
+    var on = function (id) { return state.areas.indexOf(id) !== -1 ? " on" : ""; };
+    var L = function (id) { return esc(areaById(id).label[state.lang]); };
+    var figure = function (cx) {
+      return '<g class="figure">' +
+        '<circle cx="' + cx + '" cy="48" r="28"/>' +
+        '<rect x="' + (cx - 8) + '" y="72" width="16" height="18"/>' +
+        '<rect x="' + (cx - 38) + '" y="86" width="76" height="126" rx="16"/>' +
+        '<rect x="' + (cx - 62) + '" y="90" width="18" height="130" rx="9"/>' +
+        '<rect x="' + (cx + 44) + '" y="90" width="18" height="130" rx="9"/>' +
+        '<rect x="' + (cx - 34) + '" y="200" width="28" height="198" rx="12"/>' +
+        '<rect x="' + (cx + 6) + '" y="200" width="28" height="198" rx="12"/>' +
+        '<ellipse cx="' + (cx - 22) + '" cy="402" rx="19" ry="10"/>' +
+        '<ellipse cx="' + (cx + 22) + '" cy="402" rx="19" ry="10"/>' +
+        '</g>';
+    };
+    var spot = function (id, shapes) { return '<g class="spot' + on(id) + '" data-area="' + id + '">' + shapes + '</g>'; };
+    var label = function (id, y, tx, ty) {
+      return '<line class="lead" x1="182" y1="' + (y - 6) + '" x2="' + tx + '" y2="' + ty + '"/>' +
+        '<text class="lbl' + on(id) + '" x="176" y="' + y + '" text-anchor="end">' + L(id) + '</text>';
+    };
+    var f = 270, b = 510;
+    // On a phone the side labels are hidden, so crop to the two figures to keep the tap areas large.
+    var small = window.matchMedia && window.matchMedia("(max-width: 599px)").matches;
+    return '<svg viewBox="' + (small ? "196 8 388 438" : "0 0 730 446") + '" aria-hidden="true" focusable="false">' +
+      figure(f) + figure(b) +
+      spot("chest", '<rect x="' + (f - 34) + '" y="92" width="68" height="54" rx="12"/>') +
+      spot("stomach", '<rect x="' + (f - 32) + '" y="150" width="64" height="50" rx="12"/>') +
+      spot("joints", '<circle cx="' + (f - 22) + '" cy="218" r="12"/><circle cx="' + (f + 22) + '" cy="218" r="12"/>' +
+                     '<circle cx="' + (f - 20) + '" cy="300" r="16"/><circle cx="' + (f + 20) + '" cy="300" r="16"/>') +
+      spot("feet", '<ellipse cx="' + (f - 22) + '" cy="402" rx="21" ry="12"/><ellipse cx="' + (f + 22) + '" cy="402" rx="21" ry="12"/>') +
+      spot("ears", '<ellipse cx="' + (f - 31) + '" cy="50" rx="9" ry="13"/><ellipse cx="' + (f + 31) + '" cy="50" rx="9" ry="13"/>') +
+      spot("eyes", '<ellipse cx="' + f + '" cy="42" rx="20" ry="8"/>') +
+      spot("mouth", '<ellipse cx="' + f + '" cy="62" rx="12" ry="6"/>') +
+      spot("back", '<rect x="' + (b - 34) + '" y="92" width="68" height="110" rx="12"/>') +
+      label("eyes", 30, f - 20, 42) +
+      label("ears", 58, f - 40, 52) +
+      label("mouth", 86, f - 12, 64) +
+      label("chest", 126, f - 34, 120) +
+      label("stomach", 182, f - 32, 176) +
+      label("joints", 306, f - 36, 300) +
+      label("feet", 408, f - 43, 402) +
+      '<line class="lead" x1="554" y1="146" x2="' + (b + 34) + '" y2="146"/>' +
+      '<text class="lbl' + on("back") + '" x="560" y="152">' + L("back") + '</text>' +
+      '<text class="cap" x="' + f + '" y="440" text-anchor="middle">' + esc(t("front")) + '</text>' +
+      '<text class="cap" x="' + b + '" y="440" text-anchor="middle">' + esc(t("backSide")) + '</text>' +
+      '</svg>';
+  }
+
+  function renderNeed(box) {
+    if (state.needView === "services") { renderServices(box); return; }
+
+    box.appendChild(el("h2", null, t("needTitle")));
+    box.appendChild(el("p", "setup-help", t("needHelp")));
+
+    var grid = el("div", "need");
+
+    // left: the body
+    var left = el("div", "need-panel");
+    left.appendChild(el("h3", null, t("bodyTitle")));
+    left.appendChild(el("p", "panel-help", t("bodyHelp")));
+    var pic = el("div", "body-map");
+    pic.innerHTML = bodySvg();
+    pic.querySelectorAll(".spot").forEach(function (g) {
+      g.addEventListener("click", function () {
+        var id = g.getAttribute("data-area");
+        toggle(state.areas, id, state.areas.indexOf(id) === -1);
+        state.error = "";
+        renderSetup();
+      });
+    });
+    left.appendChild(pic);
+    left.appendChild(el("p", "panel-sub", t("bodyList")));
+    var checks = el("div", "area-list");
+    AREAS.forEach(function (a) {
+      var lab = el("label", "area");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = state.areas.indexOf(a.id) !== -1;
+      input.addEventListener("change", function () {
+        toggle(state.areas, a.id, input.checked);
+        state.error = "";
+        renderSetup();
+        var again = document.querySelector('.area input[data-area="' + a.id + '"]');
+        if (again) again.focus();
+      });
+      input.setAttribute("data-area", a.id);
+      lab.appendChild(input);
+      lab.appendChild(el("span", null, a.label[state.lang]));
+      checks.appendChild(lab);
+    });
+    left.appendChild(checks);
+    grid.appendChild(left);
+
+    // right: type it, or pick a need that has no body part
+    var right = el("div", "need-panel");
+    right.appendChild(el("h3", null, t("typeTitle")));
+    var form = el("form", "type-form");
+    var lab = el("label", null, t("typeLabel"));
+    lab.setAttribute("for", "need-q");
+    var input = document.createElement("input");
+    input.id = "need-q";
+    input.type = "text";
+    input.autocomplete = "off";
+    input.placeholder = t("typePlaceholder");
+    input.value = state.typed;
+    input.addEventListener("input", function () { state.typed = input.value; });
+    form.appendChild(lab);
+    form.appendChild(input);
+    form.addEventListener("submit", function (e) { e.preventDefault(); needNext(); });
+    right.appendChild(form);
+
+    right.appendChild(el("h3", "quick-title", t("quickTitle")));
+    var quick = el("div", "quick");
+    NEEDS.forEach(function (n) {
+      quick.appendChild(button("choice", n.label[state.lang], function () { state.topic = n.topic; go(4); }));
+    });
+    right.appendChild(quick);
+    grid.appendChild(right);
+    box.appendChild(grid);
+
+    if (state.error) box.appendChild(el("p", "error", state.error));
+    var actions = el("div", "setup-actions");
+    actions.appendChild(button("secondary", t("back"), function () { state.error = ""; go(2); }));
+    actions.appendChild(button("primary", t("needNext"), needNext));
+    box.appendChild(actions);
+  }
+
+  function needNext() {
+    var typed = state.typed.trim();
+    state.error = "";
+    if (typed) { state.topic = match(typed) || "none"; go(4); return; }
+    if (state.areas.length) {
+      // keep the order of the list, head to feet
+      state.areas = AREAS.map(function (a) { return a.id; }).filter(function (id) { return state.areas.indexOf(id) !== -1; });
+      state.needView = "services";
+      go(3);
+      return;
+    }
+    state.error = t("needError");
+    renderSetup();
+  }
+
+  function renderServices(box) {
+    box.appendChild(el("h2", null, t("servicesTitle")));
+    box.appendChild(el("p", "setup-help", t("servicesHelp")));
+    var general = false;
+    state.areas.forEach(function (id) {
+      var area = areaById(id);
+      if (!area.detailed) general = true;
+      box.appendChild(el("h3", "service-area", area.label[state.lang]));
+      var list = el("div", "quick");
+      area.services.forEach(function (sv) {
+        list.appendChild(button("choice", sv.label[state.lang], function () { state.topic = sv.topic; go(4); }));
+      });
+      box.appendChild(list);
+    });
+    if (general) box.appendChild(el("p", "setup-note", t("servicesNote")));
+    var actions = el("div", "setup-actions");
+    actions.appendChild(button("secondary", t("back"), function () { state.needView = "pick"; go(3); }));
+    box.appendChild(actions);
+  }
+
+  function renderSummary() {
+    var box = $("summary");
+    box.textContent = "";
+    box.hidden = state.step !== 4;
+    if (state.step !== 4) return;
+    var dl = el("dl");
+    dl.appendChild(el("dt", null, t("summaryHave")));
+    dl.appendChild(el("dd", null, state.has.length === 2 ? t("haveBoth") : t(state.has[0])));
+    dl.appendChild(el("dt", null, t("summaryPlans")));
+    dl.appendChild(el("dd", null, state.plans.map(function (id) { return planById(id).name; }).join(", ")));
+    box.appendChild(dl);
+    var acts = el("div", "summary-actions");
+    acts.appendChild(button("primary", t("another"), function () { state.needView = "pick"; state.typed = ""; go(3); }));
+    acts.appendChild(button("secondary", t("change"), function () { go(1); }));
+    box.appendChild(acts);
+  }
+
+  function renderTopics() {
+    var list = $("topics");
+    list.textContent = "";
+    TOPICS.forEach(function (topic) {
+      var li = el("li");
+      var b = button(null, topic.q[state.lang], function () { $("q").value = ""; show(topic.id, true); });
+      if (topic.id === state.topic) b.setAttribute("aria-current", "true");
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+
+  function sheet(plan, cite) {
+    var page = plan.pages.filter(function (p) { return p.page === cite.page; })[0];
+    var fig = el("figure", "sheet-wrap");
+    fig.appendChild(el("figcaption", null, t("sheetCap", { plan: plan.name, doc: plan.docTitle, page: page.page })));
+    var paper = el("div", "sheet");
+    paper.appendChild(el("p", "sheet-plan", plan.name + ", " + plan.docTitle));
+    var isNumbered = /^[0-9.]+$/.test(page.section);
+    paper.appendChild(el("h3", null, (isNumbered ? "Section " + page.section + "  " : "") + page.title));
+    page.paras.forEach(function (p) {
+      var para = el("p");
+      if (p.id === cite.para) para.appendChild(el("mark", null, p.text));
+      else para.textContent = p.text;
+      paper.appendChild(para);
+    });
+    paper.appendChild(el("p", "sheet-folio", String(page.page)));
+    fig.appendChild(paper);
+    return fig;
+  }
+
+  function renderAnswer() {
+    var box = $("answer");
+    box.textContent = "";
+    if (state.step !== 4) return;
+    var plans = state.plans.map(planById);
+
+    if (state.topic === "none" || state.topic === "empty") {
+      box.appendChild(el("h2", null, t(state.topic === "none" ? "noneTitle" : "emptyTitle")));
+      box.appendChild(el("p", "plain", t(state.topic === "none" ? "noneBody" : "emptyBody", { phone: plans[0].phone })));
+      return;
+    }
+
+    var topic = topicById(state.topic);
+    box.appendChild(el("h2", null, topic.q[state.lang]));
+    if (plans.length > 1) box.appendChild(el("p", "two-plans", t("twoPlans")));
+    if (state.lang === "es") box.appendChild(el("p", "doc-lang", t("docLang")));
+
+    plans.forEach(function (plan) {
+      var ans = plan.answers[topic.id];
+      var part = el("section", "plan-answer");
+      if (plans.length > 1) part.appendChild(el("h3", "plan-name", plan.name));
+      part.appendChild(el("p", "plain", ans.a[state.lang]));
+
+      var pay = el("p", "pay");
+      pay.appendChild(el("span", "pay-label", t("youPay")));
+      pay.appendChild(el("span", "pay-value", ans.pay[state.lang]));
+      part.appendChild(pay);
+
+      var page = plan.pages.filter(function (p) { return p.page === ans.cite.page; })[0];
+      var numbered = /^[0-9.]+$/.test(page.section);
+      var src = el("p", "source");
+      src.appendChild(el("span", "source-label", t("source")));
+      src.appendChild(el("span", "source-value", t(numbered ? "sourceLine" : "sourceLineNoSection", {
+        doc: plan.docTitle, page: page.page, section: page.section
+      })));
+      part.appendChild(src);
+
+      part.appendChild(sheet(plan, ans.cite));
+      box.appendChild(part);
+    });
+  }
+
+  function renderAll() {
+    renderStatic();
+    renderSteps();
+    renderSetup();
+    renderSummary();
+    $("bench").hidden = state.step !== 4;
+    if (state.step === 4) { renderTopics(); renderAnswer(); }
+  }
+
+  function go(step) {
+    state.step = step;
+    save();
+    renderAll();
+    var target = step === 4 ? $("answer") : $("setup");
+    var heading = target.querySelector("h2");
+    if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    $("steps").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+  }
+
+  function show(id, scroll) {
+    state.topic = id;
+    renderTopics();
+    renderAnswer();
+    if (scroll && window.matchMedia("(max-width: 899px)").matches) {
+      $("answer").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+    }
+  }
+
+  /* ---------- events ---------- */
+
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.lang = b.getAttribute("data-lang");
+      if (state.error) state.error = "";
+      save();
+      renderAll();
+    });
+  });
+
+  $("ask-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var value = $("q").value.trim();
+    if (!value) { show("empty", true); return; }
+    show(match(value) || "none", true);
+  });
+
+  // Exposed for the smoke test in tools/check.js
+  window.MMS = { match: match, plansFor: plansFor, defaultPlans: defaultPlans };
+
+  load();
+  renderAll();
+})();
