@@ -36,6 +36,11 @@ needs.
 
 Also:
 
+- After picking plans, **View all my benefits** lists every benefit with what you pay
+  and a link to the page. **Extra help you may qualify for** shows programs you
+  have to apply for, with who to call and the questions to ask. Those are real
+  programs and phone numbers (Florida), unlike the sample plans.
+
 - Switch between English and Spanish at any time. The explanation changes
   language; the source document stays as written.
 - Pick two plans and each answer shows what both documents say, one after the
@@ -91,9 +96,14 @@ branch, root folder.
 | --- | --- |
 | `index.html` | The page |
 | `styles.css` | All styling |
-| `app.js` | The four steps, the body picture, language switch, question matching, rendering |
+| `app.js` | The four steps, the body picture and its tap areas, language switch, question matching, rendering |
+| `data/real/` | Real plans built from CMS files by `ingest/cms-county.mjs` (generated, don't edit) |
+| `data/how-it-works.js` | The "How do Medicare and Medicaid work?" explainer under the intro, in English and Spanish |
+| `data/programs.js` | Real programs that need their own sign-up (Extra Help, Medicare Savings Programs, Medicaid, SNAP, long-term care at home, plan extras), with who to call and what to ask |
+| `body.js` | The male and female figures, front and back, for step 3 |
 | `data/plans.js` | The questions, three fictional plans with their document pages and answers, and the body areas with their services |
 | `tools/check.js` | Smoke test for the data and the question matching |
+| `db/`, `ingest/`, `lib/`, `mcp/`, `skills/`, `evals/` | The database, data loaders, MCP server, Claude skills and accuracy tests. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). |
 | `tools/screenshot.py` | Clicks through the whole flow in Chrome and regenerates the images in `preview/` |
 | `preview/` | Screenshots of the demo |
 | `LICENSE` | MIT license |
@@ -114,8 +124,10 @@ Everything the demo says about the plans lives in `data/plans.js`.
   marked `detailed` have their own list.
 - `NEEDS` holds the needs with no body part. Each points at a topic.
 
-The body picture itself is drawn in `bodySvg()` in `app.js`. To make a new area
-tappable, add it to `AREAS` and add a shape for it there.
+The figures are drawn in `body.js`; the tap areas and labels are in `bodySvg()`
+in `app.js`. A small Male / Female switch in the corner of the picture picks
+the figure, and the choice is remembered. To make a new area tappable, add it
+to `AREAS` and add a shape for it in `bodySvg()`.
 
 To add a plan, copy one of the three, give it a new `id`, and write its pages
 and answers. Step 2 picks it up from `has`.
@@ -141,6 +153,35 @@ Interface text (buttons, headings, notices) is in the `UI` object at the top of
 phrases from each topic. The topic with the highest score wins. If nothing
 matches, the page says the documents do not answer the question. This stands
 in for the AI step and is not meant to scale.
+
+## Real plans (Miami-Dade, 2027)
+
+The page now uses real Medicare Advantage plans sold in Miami-Dade County in
+2027: 95 plans, built from Medicare's public plan data (the CMS Plan Benefit
+Package and Landscape files). Each answer shows the CMS file, section, fields
+and values it came from, and "What changes in 2027" compares each plan with
+2026. Florida Medicaid plans are still a sample. To rebuild or add a county,
+see [ingest/SOURCES.md](ingest/SOURCES.md).
+
+## Database and MCP server
+
+The web page still reads `data/plans.js` directly. Behind it there is now a
+database and an MCP server, so the body map, the buttons and an AI chat can
+all give the same answer from the same source. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
+[ingest/SOURCES.md](ingest/SOURCES.md).
+
+Needs Node.js 22.13 or newer.
+
+```
+npm install
+npm run build:db     # builds db/portal.sqlite from the sample data
+npm run evals        # accuracy test set
+npm test             # smoke test, build, evals
+```
+
+To use the tools from Claude Code, open this folder; `.mcp.json` registers
+the server. Any other MCP client can run `node mcp/server.mjs`.
 
 ## Planned
 

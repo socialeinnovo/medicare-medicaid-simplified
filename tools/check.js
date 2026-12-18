@@ -23,6 +23,9 @@ const ctx = vm.createContext({ window: win, document: doc });
 win.localStorage = { getItem: () => null, setItem() {} };
 win.matchMedia = () => ({ matches: false });
 vm.runInContext(fs.readFileSync(path.join(root, "data/plans.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "data/programs.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "data/how-it-works.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "body.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "app.js"), "utf8"), ctx);
 
 const { TOPICS, PLANS, AREAS, NEEDS, MMS } = win;
@@ -73,6 +76,48 @@ for (const a of AREAS) {
 for (const n of NEEDS) {
   if (!topicIds.has(n.topic)) fail(`need: unknown topic ${n.topic}`);
   for (const l of ["en", "es"]) if (!n.label[l]) fail(`need ${n.topic}: label ${l} empty`);
+}
+
+// 4b. every extra-help program is complete in both languages
+const SHOWS = ["medicare", "medicareOnly", "medicaid", "medicarePlan", "all"];
+for (const p of win.PROGRAMS) {
+  if (!SHOWS.includes(p.show)) fail(`program ${p.id}: unknown show "${p.show}"`);
+  for (const l of ["en", "es"]) {
+    for (const k of ["name", "what", "who", "how"]) if (!p[k] || !p[k][l]) fail(`program ${p.id}: ${k}.${l} empty`);
+    if (!p.ask || !p.ask[l] || !p.ask[l].length) fail(`program ${p.id}: ask.${l} empty`);
+    if (p.ask && p.ask.en && p.ask[l] && p.ask[l].length !== p.ask.en.length) fail(`program ${p.id}: ask.${l} count differs`);
+  }
+  if (!p.call || (!p.call.plan && !p.call.phone)) fail(`program ${p.id}: no one to call`);
+}
+
+// 4c. the explainer has the same shape in both languages
+{
+  const h = win.HOW_IT_WORKS, shape = (x) => JSON.stringify(x.sections.map((s) => [!!s.title, (s.body || []).length,
+    (s.options || []).map((o) => o.points.length), (s.after || []).length]));
+  if (!h || !h.en || !h.es) fail("how-it-works: missing a language");
+  else if (shape(h.en) !== shape(h.es)) fail("how-it-works: English and Spanish differ in shape");
+}
+
+// 4d. with the real CMS plans loaded, step 2 offers them, and every answer has a source
+{
+  const realFile = path.join(root, "data/real/fl-miami-dade-2027.js");
+  if (fs.existsSync(realFile)) {
+    const w2 = {};
+    const c2 = vm.createContext({ window: w2, document: doc });
+    w2.localStorage = win.localStorage; w2.matchMedia = win.matchMedia;
+    for (const f of ["data/plans.js", "data/real/fl-miami-dade-2027.js", "data/programs.js", "data/how-it-works.js", "body.js", "app.js"])
+      vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), c2);
+    const real = w2.REAL.plans;
+    const med = w2.MMS.plansFor(["medicare"]);
+    if (!med.length || med.some((p) => p.has.includes("medicaid"))) fail("real: Medicare-only list includes plans that need Medicaid");
+    if (w2.MMS.plansFor(["medicare", "medicaid"]).length !== real.length + 1) fail("real: both should list every real plan plus the Medicaid sample");
+    if (w2.MMS.defaultPlans(["medicare"]).length) fail("real: no plan should be pre-checked");
+    for (const p of real) for (const [tid, a] of Object.entries(p.answers)) {
+      if (!a.a.en || !a.a.es || !a.pay.en || !a.pay.es) fail(`real ${p.id} ${tid}: empty text`);
+      if (!a.cite || !a.cite.fields.length) fail(`real ${p.id} ${tid}: no CMS fields cited`);
+      if (/undefined|null|NaN/.test(a.a.en + a.a.es + a.pay.en + a.pay.es)) fail(`real ${p.id} ${tid}: bad value in text`);
+    }
+  }
 }
 
 // 5. typed questions land on the expected topic

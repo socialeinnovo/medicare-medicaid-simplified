@@ -1,0 +1,28 @@
+{"id":"cov-01","tool":"find_coverage","args":{"question":"How much is cataract surgery?","plan_ids":["advantage"]},"expect":{"topic_id":"cataract","you_pay":"$195","page":48}}
+{"id":"cov-02","tool":"find_coverage","args":{"question":"¿Cuánto cuesta la cirugía de cataratas?","plan_ids":["dual"],"lang":"es"},"expect":{"topic_id":"cataract","page":48}}
+{"id":"cov-03","tool":"find_coverage","args":{"question":"are hearing aids covered","plan_ids":["advantage"]},"expect":{"topic_id":"hearing","you_pay":"$699","page":56}}
+{"id":"cov-04","tool":"find_coverage","args":{"question":"can someone drive me to my appointment, I need a ride","plan_ids":["advantage"]},"expect":{"topic_id":"rides","you_pay":"Not covered","page":58}}
+{"id":"cov-05","tool":"find_coverage","args":{"question":"can someone drive me, I need a ride","plan_ids":["medicaid"]},"expect":{"topic_id":"rides","you_pay":"no yearly limit","page":22}}
+{"id":"cov-06","tool":"find_coverage","args":{"question":"what do I pay at the emergency room","plan_ids":["advantage"]},"expect":{"topic_id":"er","you_pay":"$125","page":49}}
+{"id":"cov-07","tool":"find_coverage","args":{"question":"does my plan cover dentures?","plan_ids":["medicaid"]},"expect":{"topic_id":"dental","page":18}}
+{"id":"cov-08","tool":"find_coverage","args":{"question":"does my plan cover dentures?","plan_ids":["dual"]},"expect":{"topic_id":"dental","you_pay":"$2,000","page":53}}
+{"id":"cov-09","tool":"find_coverage","args":{"question":"cost of my prescriptions","plan_ids":["advantage"]},"expect":{"topic_id":"drugs","you_pay":"$100","page":71}}
+{"id":"cov-10","tool":"find_coverage","args":{"question":"Do I need a referral to see a specialist?","plan_ids":["medicaid"]},"expect":{"topic_id":"referral","page":9},"known_issue":"Keyword tie: \"referral\" and \"specialist\" score the same and the doctor topic wins. Fix when the matcher is replaced."}
+{"id":"cov-11","tool":"find_coverage","args":{"topic_id":"cataract","plan_ids":["dual","advantage","medicaid"]},"expect":{"topic_id":"cataract","plans_answered":3}}
+{"id":"none-01","tool":"find_coverage","args":{"question":"Is acupuncture covered?"},"expect":{"answered":false}}
+{"id":"none-02","tool":"find_coverage","args":{"question":"¿Cubre la acupuntura?","lang":"es"},"expect":{"answered":false}}
+{"id":"chg-01","tool":"plan_changes","args":{"plan_id":"advantage","to_year":2027},"expect":{"changes":2,"includes_topic":"doctor"}}
+{"id":"chg-02","tool":"plan_changes","args":{"plan_id":"medicaid","to_year":2027},"expect":{"changes":0}}
+{"id":"term-01","tool":"explain_term","args":{"term":"What is a D-SNP?"},"expect":{"term_id":"dsnp"}}
+{"id":"term-02","tool":"explain_term","args":{"term":"¿Qué es el coseguro?","lang":"es"},"expect":{"term_id":"coinsurance"}}
+{"id":"term-03","tool":"explain_term","args":{"term":"out of pocket maximum"},"expect":{"term_id":"moop"}}
+{"id":"plans-01","tool":"list_plans","args":{"medicare":true,"medicaid":false,"demo":true},"expect":{"plan_ids":["advantage"]}}
+{"id":"plans-02","tool":"list_plans","args":{"medicare":true,"medicaid":true,"demo":true},"expect":{"plan_ids":["advantage","dual","medicaid"]}}
+{"id":"extra-01","tool":"extra_help_programs","args":{"medicare":true,"plan_ids":["advantage"]},"expect":{"program_ids":["extra-help","msp","medicaid","payment-plan","ssbci","snap"]}}
+{"id":"extra-02","tool":"extra_help_programs","args":{"medicaid":true,"plan_ids":["medicaid"]},"expect":{"program_ids":["care-coordinator","ltc","snap"]}}
+{"id":"extra-03","tool":"extra_help_programs","args":{"medicare":true,"medicaid":true,"plan_ids":["dual"]},"expect":{"program_ids":["extra-help","msp","payment-plan","ssbci","care-coordinator","ltc","snap"],"may_already_have":"extra-help"}}
+{"id":"real-01","tool":"find_coverage","args":{"question":"how much is cataract surgery","plan_ids":["H1036_054_0"]},"expect":{"topic_id":"cataract","you_pay":"$0 at a surgery center"}}
+{"id":"real-02","tool":"find_coverage","args":{"question":"what do I pay at the emergency room","plan_ids":["H1036_054_0"]},"expect":{"topic_id":"er","you_pay":"$75"}}
+{"id":"real-03","tool":"find_coverage","args":{"question":"Do I need a referral?","plan_ids":["H5216_068_0"]},"expect":{"topic_id":"referral","you_pay":"No referral needed"}}
+{"id":"real-04","tool":"list_plans","args":{"county":"Miami-Dade","state":"FL","query":"humana gold plus h1036-054"},"expect":{"plan_ids":["H1036_054_0"]}}
+{"id":"real-05","tool":"plan_changes","args":{"plan_id":"H1609_094_0","to_year":2027},"expect":{"includes_topic":"otc"}}
