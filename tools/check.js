@@ -24,6 +24,7 @@ win.localStorage = { getItem: () => null, setItem() {} };
 win.matchMedia = () => ({ matches: false });
 vm.runInContext(fs.readFileSync(path.join(root, "data/plans.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "data/programs.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "data/how-it-works.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "body.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "app.js"), "utf8"), ctx);
 
@@ -87,6 +88,14 @@ for (const p of win.PROGRAMS) {
     if (p.ask && p.ask.en && p.ask[l] && p.ask[l].length !== p.ask.en.length) fail(`program ${p.id}: ask.${l} count differs`);
   }
   if (!p.call || (!p.call.plan && !p.call.phone)) fail(`program ${p.id}: no one to call`);
+}
+
+// 4c. the explainer has the same shape in both languages
+{
+  const h = win.HOW_IT_WORKS, shape = (x) => JSON.stringify(x.sections.map((s) => [!!s.title, (s.body || []).length,
+    (s.options || []).map((o) => o.points.length), (s.after || []).length]));
+  if (!h || !h.en || !h.es) fail("how-it-works: missing a language");
+  else if (shape(h.en) !== shape(h.es)) fail("how-it-works: English and Spanish differ in shape");
 }
 
 // 5. typed questions land on the expected topic

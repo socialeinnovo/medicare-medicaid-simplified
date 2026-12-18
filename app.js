@@ -806,8 +806,37 @@
     }
   }
 
+  /* "How Medicare and Medicaid work", folded under the intro. Keeps its
+     open or closed state when the language changes. */
+  function renderHowItWorks() {
+    var box = $("how-it-works");
+    var data = window.HOW_IT_WORKS && window.HOW_IT_WORKS[state.lang];
+    if (!box || !data) return;
+    box.textContent = "";
+    box.appendChild(el("summary", null, data.summary));
+    var paras = function (list) { (list || []).forEach(function (p) { box.appendChild(el("p", null, p)); }); };
+    data.sections.forEach(function (sec) {
+      box.appendChild(el("h3", null, sec.title));
+      paras(sec.body);
+      if (sec.options) {
+        var grid = el("div", "explainer-options");
+        sec.options.forEach(function (opt) {
+          var card = el("section", "explainer-option");
+          card.appendChild(el("h4", null, opt.title));
+          var ul = el("ul");
+          opt.points.forEach(function (pt) { ul.appendChild(el("li", null, pt)); });
+          card.appendChild(ul);
+          grid.appendChild(card);
+        });
+        box.appendChild(grid);
+      }
+      paras(sec.after);
+    });
+  }
+
   function renderAll() {
     renderStatic();
+    renderHowItWorks();
     renderSteps();
     renderSetup();
     renderSummary();

@@ -493,3 +493,18 @@ footer {
 .program-ask { margin: 0; padding-left: 1.4rem; }
 .program-ask li { margin: 0.2rem 0; }
 .program-help { background: #EEF3F9; }
+
+/* ---------- how Medicare and Medicaid work ---------- */
+
+.explainer { max-width: 60rem; margin: 0 0 2rem; border: 2px solid var(--ink); border-radius: 4px; background: var(--paper); padding: 0 1.25rem; }
+.explainer summary { cursor: pointer; padding: 0.9rem 0; font-size: 1.15rem; font-weight: 600; }
+.explainer summary:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+.explainer[open] { padding-bottom: 1.25rem; }
+.explainer h3 { font-size: 1.15rem; font-weight: 600; margin: 1.25rem 0 0.4rem; }
+.explainer p { margin: 0.4rem 0; max-width: 46rem; }
+.explainer-options { display: grid; gap: 1rem; margin: 0.75rem 0; }
+@media (min-width: 760px) { .explainer-options { grid-template-columns: 1fr 1fr; } }
+.explainer-option { border: 1px solid var(--rule); border-radius: 4px; padding: 0.75rem 1rem; background: #F6F8FB; }
+.explainer-option h4 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.4rem; }
+.explainer-option ul { margin: 0; padding-left: 1.2rem; }
+.explainer-option li { margin: 0.3rem 0; }

@@ -97,6 +97,7 @@ branch, root folder.
 | `index.html` | The page |
 | `styles.css` | All styling |
 | `app.js` | The four steps, the body picture and its tap areas, language switch, question matching, rendering |
+| `data/how-it-works.js` | The "How do Medicare and Medicaid work?" explainer under the intro, in English and Spanish |
 | `data/programs.js` | Real programs that need their own sign-up (Extra Help, Medicare Savings Programs, Medicaid, SNAP, long-term care at home, plan extras), with who to call and what to ask |
 | `body.js` | The male and female figures, front and back, for step 3 |
 | `data/plans.js` | The questions, three fictional plans with their document pages and answers, and the body areas with their services |
